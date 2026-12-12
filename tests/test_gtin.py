@@ -20,6 +20,14 @@ from barcode_image_matcher.gtin import classify_gtin, is_valid_gtin, normalize_g
         (None, None),
         ("abc", None),
         ("12345", None),
+        # Formats seen in the chains' own price lists (December 2026 files):
+        ("'4335619014442", "4335619014442"),  # Lidl: leading apostrophe (spreadsheet text marker)
+        ("0000054491472", "54491472"),  # Lidl: EAN-8 zero-padded to 13; Maxi lists 54491472
+        ("000054491472", "54491472"),  # the same EAN-8 padded to 12 digits
+        ("0000000000000", None),  # Lidl placeholder; it would pass the check-digit test
+        ("35051542629", "0035051542629"),  # Maxi: UPC-A that lost its leading zero
+        ("98600084031997", None),  # Maxi: GTIN-14 with indicator 9 (variable measure)
+        ("2822149", None),  # Maxi: 7-digit store-internal code
     ],
 )
 def test_normalize_gtin(raw, expected):
@@ -36,6 +44,7 @@ def test_normalize_gtin(raw, expected):
         ("73513536", False),
         ("123", False),
         ("", False),
+        ("0000000000000", False),  # all zeros is a placeholder, not a barcode
     ],
 )
 def test_is_valid_gtin(code, valid):
@@ -51,6 +60,12 @@ def test_is_valid_gtin(code, valid):
         ("0212345678909", "in_store"),  # UPC number system 2, padded
         ("0412345678903", "in_store"),  # UPC number system 4, padded
         ("4006381333932", "invalid"),  # wrong check digit
+        # Lidl variable-measure template (weight digits zeroed): the check digit is meaningless,
+        # and the code is store-internal either way.
+        ("2782903000000", "in_store"),
+        ("54491472", "other"),  # EAN-8
+        ("0035051542629", "other"),  # padded UPC-A
+        (None, "invalid"),
     ],
 )
 def test_classify_gtin(code, kind):

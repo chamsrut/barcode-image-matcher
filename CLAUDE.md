@@ -47,9 +47,9 @@ From the rulebook (Pravilnik o uslovima, sadržaju i načinu objavljivanja cenov
 ## Domain rules
 
 - **GTIN (`gtin.py`).** Read barcodes as strings.
-  - `normalize_gtin(raw)`: digits only; 13 digits kept; 12 left-padded to 13; 14 with a leading 0 cut to 13; 8 kept; a trailing `.0` stripped; scientific notation or anything else gives `None`.
-  - `is_valid_gtin(code)`: GS1 check digit.
-  - `classify_gtin(code)`: `invalid` | `in_store` (13 digits starting with 2, 02 or 04: variable-measure or in-store codes that no web search will find, so skip them without spending credits) | `serbian` (prefix 860) | `other`.
+  - `normalize_gtin(raw)`: digits only; 13 digits kept; 12 left-padded to 13; 11 left-padded to 13 (UPC-A that lost its leading zero, seen at Maxi); 14 with a leading 0 cut to 13; 13 digits starting `00000` cut to the 8-digit EAN-8 (Lidl pads EAN-8 that way, Maxi doesn't); 8 kept; a leading `'` and a trailing `.0` stripped; all zeros (placeholder), scientific notation or anything else gives `None`.
+  - `is_valid_gtin(code)`: GS1 check digit; all zeros is never valid.
+  - `classify_gtin(code)`: `invalid` | `in_store` (13 digits starting with 2, 02 or 04: variable-measure or in-store codes that no web search will find, so skip them without spending credits; decided by prefix before the check digit, because variable-measure templates have zeroed weight digits) | `serbian` (prefix 860) | `other`.
 - **Pack size (`sizes.py`).** `parse_size(name, unit_hint=None) -> PackSize | None`, where `PackSize(count, amount, unit)` has unit `g`, `ml` or `pcs` and `total = count * amount`. Handle `400G`, `400 gr`, `0,2kg`, `1,5KG`, `1L`, `0.5l`, `2x100g`, `6x0,5L`, `4 X 0,2 L`, `10 KOM` and Cyrillic units. Ignore percentages (`2,8%MM`) and numbers inside brand names (`7DAYS`). Products sold by weight with no size in the name give `None`.
 - **Cross-check.** `Redovna cena / Cena po jedinici mere` usually gives the pack size in the reference unit (often per kg or l; verify). Record whether it agrees with the parsed size; trust neither blindly.
 - **Unique product** = normalized GTIN. Keep every name and brand variant seen across retailers; they help queries and scoring.
