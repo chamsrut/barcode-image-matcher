@@ -1,0 +1,182 @@
+{
+  "generated_at": "2026-12-12T15:02:33+00:00",
+  "scope": "Price lists downloaded by hand from the chains' own websites (data.gov.rs refused the author's network). A sample of chains and stores, not the national dataset.",
+  "coverage": [
+    {
+      "chain": "lidl",
+      "chain_name": "Lidl",
+      "source_page": "https://www.lidl.rs",
+      "files": 1,
+      "stores": 91,
+      "store_names": null,
+      "price_list_dates": [
+        "2026-12-11"
+      ],
+      "current_rows": 289198,
+      "unique_codes": 3066
+    },
+    {
+      "chain": "maxi",
+      "chain_name": "Maxi",
+      "source_page": "https://www.maxi.rs/cenovnici",
+      "files": 3,
+      "stores": 3,
+      "store_names": [
+        "MEGA MAXI 01 VILINE VODE BB PALILULA BEOGRAD",
+        "MEGA MAXI 02 NOVI SAD TEKELIJINA BB NOVI SAD NOVI SAD",
+        "MEGA MAXI NIS BULEVAR 12 FEBRUARA 80 CRVENI KRST NIS"
+      ],
+      "price_list_dates": [
+        "2026-12-12"
+      ],
+      "current_rows": 47302,
+      "unique_codes": 16577
+    }
+  ],
+  "files": [
+    {
+      "file": "data/manual/lidl/Lidl_cenovnik_proizvoda_po_prodavnicama.csv",
+      "chain": "lidl",
+      "encoding": "mixed cp1250/utf-8",
+      "missing_standard_columns": [
+        "KATEGORIJA",
+        "NAZIV KATEGORIJE",
+        "Naziv trgovca - formata",
+        "VRSTA_CENOVNIKA"
+      ]
+    },
+    {
+      "file": "data/manual/maxi/MEGA_MAXI_01_VILINE_VODE_BB_PALILULA_BEOGRAD_20261212.csv",
+      "chain": "maxi",
+      "encoding": "utf-8",
+      "missing_standard_columns": [
+        "KATEGORIJA",
+        "NAZIV KATEGORIJE",
+        "Naziv trgovca - formata",
+        "Datum cenovnika",
+        "Stopa PDV"
+      ]
+    },
+    {
+      "file": "data/manual/maxi/MEGA_MAXI_02_NOVI_SAD_TEKELIJINA_BB_NOVI_SAD_NOVI_SAD_20261212.csv",
+      "chain": "maxi",
+      "encoding": "utf-8",
+      "missing_standard_columns": [
+        "KATEGORIJA",
+        "NAZIV KATEGORIJE",
+        "Naziv trgovca - formata",
+        "Datum cenovnika",
+        "Stopa PDV"
+      ]
+    },
+    {
+      "file": "data/manual/maxi/MEGA_MAXI_NIS_BULEVAR_12_FEBRUARA_80_CRVENI_KRST_NIS_20261212.csv",
+      "chain": "maxi",
+      "encoding": "utf-8",
+      "missing_standard_columns": [
+        "KATEGORIJA",
+        "NAZIV KATEGORIJE",
+        "Naziv trgovca - formata",
+        "Datum cenovnika",
+        "Stopa PDV"
+      ]
+    }
+  ],
+  "rows": {
+    "data_rows": 336500,
+    "superseded_by_newer_list": 0,
+    "by_list_type": {
+      "current": 47302,
+      "not_stated": 289198
+    },
+    "current_rows": 336500,
+    "current_rows_unusable_barcode": 10964,
+    "current_rows_in_products": 325536,
+    "ragged_rows_rejected": 0,
+    "format_deviations": {
+      "barcode_leading_apostrophe": 289198,
+      "brand_empty": 9885,
+      "brand_placeholder": 107022,
+      "empty_rows": 546,
+      "fields_unicode_normalized": 91,
+      "fields_with_stray_whitespace": 3413,
+      "ragged_rows": 0,
+      "store_banner_rows": 91
+    }
+  },
+  "barcodes": {
+    "distinct_raw_values": 19957,
+    "normalization_notes_by_distinct_value": {
+      "ok": 16219,
+      "apostrophe": 3067,
+      "ean8_unpadded": 692,
+      "length_7": 305,
+      "upca_12_padded": 249,
+      "upca_11_padded": 108,
+      "gtin14_indicator_9": 4,
+      "gtin14_indicator_1": 3,
+      "gtin14_indicator_8": 1,
+      "all_zeros": 1,
+      "gtin14_zero_trimmed": 1
+    },
+    "unusable_rows_by_reason": {
+      "all_zeros": 10192,
+      "length_7": 748,
+      "gtin14_indicator_9": 12,
+      "gtin14_indicator_1": 9,
+      "gtin14_indicator_8": 3
+    }
+  },
+  "products": {
+    "unique_codes": 19209,
+    "by_kind": {
+      "other": 12217,
+      "serbian": 6877,
+      "in_store": 115,
+      "invalid": 0
+    },
+    "searchable": 19094,
+    "in_more_than_one_chain": 434,
+    "without_brand": 4135
+  },
+  "sizes": {
+    "scope": "searchable products (serbian + other)",
+    "parsed": 13366,
+    "parse_rate": 0.7,
+    "by_unit": {
+      "g": 7726,
+      "ml": 4464,
+      "pcs": 1176
+    },
+    "multipacks": 353,
+    "name_variants_disagree": 13
+  },
+  "price_cross_check": {
+    "scope": "searchable products; a product disagrees if any chain's list disagrees",
+    "tolerance": 0.02,
+    "agree": 11399,
+    "disagree": 161,
+    "not_checkable": 7534,
+    "agreement_rate_of_checkable": 0.9861,
+    "not_checkable_reasons": {
+      "no size in name": 5728,
+      "unit mismatch": 920,
+      "priced per pack": 861,
+      "unsupported reference unit": 25
+    },
+    "agreeing_basis_by_chain_check": {
+      "pack quantity": 9264,
+      "per kg/l": 2174,
+      "per 100 g/ml": 191,
+      "per piece": 160
+    }
+  },
+  "serper_estimate": {
+    "searchable_products": 19094,
+    "max_calls_per_product": 2,
+    "max_calls": 38188,
+    "price_per_1k_usd": 1.0,
+    "max_cost_usd": 38.188,
+    "note": "Upper bound: every searchable product needs both searches. Open Food Facts hits would lower it; that hit rate is not measured yet."
+  }
+}

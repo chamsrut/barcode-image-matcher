@@ -2,7 +2,7 @@
 
 import pytest
 
-from barcode_image_matcher.gtin import classify_gtin, is_valid_gtin, normalize_gtin
+from barcode_image_matcher.gtin import classify_gtin, explain_gtin, is_valid_gtin, normalize_gtin
 
 
 @pytest.mark.parametrize(
@@ -70,3 +70,25 @@ def test_is_valid_gtin(code, valid):
 )
 def test_classify_gtin(code, kind):
     assert classify_gtin(code) == kind
+
+
+@pytest.mark.parametrize(
+    ("raw", "code", "notes"),
+    [
+        ("4006381333931", "4006381333931", []),
+        ("'0000054491472", "54491472", ["apostrophe", "ean8_unpadded"]),
+        ("4006381333931.0", "4006381333931", ["float_artifact"]),
+        ("036000291452", "0036000291452", ["upca_12_padded"]),
+        ("35051542629", "0035051542629", ["upca_11_padded"]),
+        ("00036000291452", "0036000291452", ["gtin14_zero_trimmed"]),
+        ("98600084031997", None, ["gtin14_indicator_9"]),
+        ("8.60004E+12", None, ["scientific_notation"]),
+        ("0000000000000", None, ["all_zeros"]),
+        ("2822149", None, ["length_7"]),
+        ("", None, ["missing"]),
+        (None, None, ["missing"]),
+        ("86000 12345", None, ["not_digits"]),
+    ],
+)
+def test_explain_gtin(raw, code, notes):
+    assert explain_gtin(raw) == (code, notes)

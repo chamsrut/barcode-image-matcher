@@ -9,6 +9,50 @@ GtinKind = Literal["invalid", "in_store", "serbian", "other"]
 
 _ASCII_DIGITS = re.compile(r"[0-9]+")
 _FLOAT_ARTEFACT = re.compile(r"([0-9]+)\.0+")
+_SCIENTIFIC = re.compile(r"[0-9.,]+[eE][+-]?[0-9]+")
+
+
+def explain_gtin(raw: object) -> tuple[str | None, list[str]]:
+    """Normalize a barcode and say what was done to it (or why it was rejected).
+
+    Notes for a usable code: ``apostrophe``, ``float_artifact``, ``upca_12_padded``,
+    ``upca_11_padded``, ``gtin14_zero_trimmed``, ``ean8_unpadded``. Reasons for None:
+    ``missing``, ``scientific_notation``, ``not_digits``, ``all_zeros``,
+    ``gtin14_indicator_<d>``, ``length_<n>``.
+    """
+    if raw is None or isinstance(raw, bool):
+        return None, ["missing"]
+    notes: list[str] = []
+    text = str(raw).strip()
+    if text.startswith("'"):
+        text = text[1:]
+        notes.append("apostrophe")
+    if not text:
+        return None, [*notes, "missing"]
+    artefact = _FLOAT_ARTEFACT.fullmatch(text)
+    if artefact:
+        text = artefact.group(1)
+        notes.append("float_artifact")
+    if _SCIENTIFIC.fullmatch(text):
+        return None, [*notes, "scientific_notation"]
+    if not _ASCII_DIGITS.fullmatch(text):
+        return None, [*notes, "not_digits"]
+    if not text.strip("0"):
+        return None, [*notes, "all_zeros"]
+    if len(text) == 14:
+        if not text.startswith("0"):
+            return None, [*notes, f"gtin14_indicator_{text[0]}"]
+        text = text[1:]
+        notes.append("gtin14_zero_trimmed")
+    elif len(text) in (11, 12):
+        notes.append(f"upca_{len(text)}_padded")
+        text = text.zfill(13)
+    if len(text) == 13 and text.startswith("00000"):
+        text = text[5:]
+        notes.append("ean8_unpadded")
+    if len(text) in (8, 13):
+        return text, notes
+    return None, [*notes, f"length_{len(text)}"]
 
 
 def normalize_gtin(raw: object) -> str | None:
@@ -23,23 +67,7 @@ def normalize_gtin(raw: object) -> str | None:
     - all zeros (a placeholder), scientific notation, other lengths and anything that isn't
       plain digits give None.
     """
-    if raw is None or isinstance(raw, bool):
-        return None
-    text = str(raw).strip().removeprefix("'")
-    artefact = _FLOAT_ARTEFACT.fullmatch(text)
-    if artefact:
-        text = artefact.group(1)
-    if not _ASCII_DIGITS.fullmatch(text) or not text.strip("0"):
-        return None
-    if len(text) == 14 and text.startswith("0"):
-        text = text[1:]
-    elif len(text) in (11, 12):
-        text = text.zfill(13)
-    if len(text) == 13 and text.startswith("00000"):
-        text = text[5:]
-    if len(text) in (8, 13):
-        return text
-    return None
+    return explain_gtin(raw)[0]
 
 
 def is_valid_gtin(code: str) -> bool:

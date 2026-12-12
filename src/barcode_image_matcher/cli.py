@@ -171,5 +171,53 @@ def _fetch_from_dir(root: Path, settings, limit: int | None) -> None:
     typer.echo(f"\nSources written to {paths.sources_json.relative_to(paths.root)}")
 
 
+@app.command()
+def profile() -> None:
+    """Normalize, dedupe, classify and size-parse the registered price lists (no paid calls)."""
+    from barcode_image_matcher import profiling
+
+    settings = load_settings()
+    try:
+        result = profiling.run(settings)
+    except FileNotFoundError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    p = result.profile
+    rows, products, sizes, xcheck = p["rows"], p["products"], p["sizes"], p["price_cross_check"]
+    est = p["serper_estimate"]
+    for c in p["coverage"]:
+        typer.echo(
+            f"{c['chain_name']}: {c['stores']} stores, "
+            f"price lists {', '.join(c['price_list_dates'])}, "
+            f"{c['current_rows']:,} current rows, {c['unique_codes']:,} distinct barcodes"
+        )
+    typer.echo(
+        f"Rows: {rows['data_rows']:,} data rows, {rows['current_rows']:,} current, "
+        f"{rows['current_rows_unusable_barcode']:,} with an unusable barcode"
+    )
+    typer.echo(f"Products (unique normalized barcodes): {products['unique_codes']:,}")
+    for kind, n in products["by_kind"].items():
+        typer.echo(f"  {kind:<9} {n:,}")
+    typer.echo(f"  in more than one chain: {products['in_more_than_one_chain']:,}")
+    typer.echo(
+        f"Pack size parsed: {sizes['parsed']:,} of {products['searchable']:,} searchable "
+        f"({sizes['parse_rate']:.1%})"
+    )
+    rate = xcheck["agreement_rate_of_checkable"]
+    typer.echo(
+        f"Price cross-check: {xcheck['agree']:,} agree, {xcheck['disagree']:,} disagree, "
+        f"{xcheck['not_checkable']:,} not checkable"
+        + (f" ({rate:.1%} of checkable agree)" if rate is not None else "")
+    )
+    typer.echo(
+        f"Serper upper bound: {est['max_calls']:,} calls, ${est['max_cost_usd']:,.2f} "
+        f"at ${est['price_per_1k_usd']:.2f}/1k"
+    )
+    typer.echo(
+        f"Wrote {settings.paths.interim.relative_to(settings.paths.root)}/products.parquet, "
+        "rejected_rows.parquet and reports/profile.json"
+    )
+
+
 if __name__ == "__main__":
     app()
