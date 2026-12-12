@@ -1,0 +1,767 @@
+{
+  "manual": {
+    "origin": "Price lists downloaded by hand from the chains' own websites, because data.gov.rs refused the network they were fetched from. A sample of chains and stores, not the national dataset.",
+    "directory": "data/manual",
+    "registered_at": "2026-12-12T14:51:26+00:00",
+    "files": [
+      {
+        "chain": "lidl",
+        "chain_name": "Lidl",
+        "source_page": "https://www.lidl.rs",
+        "source_note": "link \"Lidl cenovnik\" on the home page",
+        "file": "data/manual/lidl/Lidl_cenovnik_proizvoda_po_prodavnicama.csv",
+        "sha256": "42253349879bd7bc7d1f5e95fc926955df19183024e9dbc2e9bb767711bfcbcb",
+        "size_bytes": 27546345,
+        "stores": [
+          {
+            "id": "101",
+            "name": "Zrenjanin - Pere Dobrinovića, Pere Dobrinovića 37, Zrenjanin"
+          },
+          {
+            "id": "103",
+            "name": "Niš - Vizantijski bulevar, Vizantijski bulevar 47, Niš"
+          },
+          {
+            "id": "104",
+            "name": "Novi Sad - Bulevar V. Stepe, Bulevar Vojvode Stepe 2, Novi Sad"
+          },
+          {
+            "id": "105",
+            "name": "Beograd - Kneza Višeslava, Kneza Višeslava 61v, Beograd"
+          },
+          {
+            "id": "106",
+            "name": "Smederevo - Hajduk Stankova, Hajduk Stankova 2, Smederevo"
+          },
+          {
+            "id": "107",
+            "name": "Beograd -Zemunska, Zemunska 2, Beograd"
+          },
+          {
+            "id": "108",
+            "name": "Beograd - V. Ilića, Vojislava Ilića 143, Beograd"
+          },
+          {
+            "id": "109",
+            "name": "Beograd - Save Maškovića, Save Maškovića 4, Beograd"
+          },
+          {
+            "id": "110",
+            "name": "Bor - Zeleni bulevar, Zeleni bulevar 26A, Bor"
+          },
+          {
+            "id": "111",
+            "name": "Beograd - Bratstva i jedinst, Bratstva i jedinstva 2D, Beograd"
+          },
+          {
+            "id": "114",
+            "name": "Šabac-Vojvode J. Stojićevića, Vojvode Janka Stojićevića 1, Šabac"
+          },
+          {
+            "id": "115",
+            "name": "Sombor - Josifa Pančića, Josifa Pančića 6, Sombor"
+          },
+          {
+            "id": "116",
+            "name": "Kikinda - Svetosavska, Svetosavska 44, Kikinda"
+          },
+          {
+            "id": "117",
+            "name": "Leskovac - Kralja Petra, Kralja Petra I 24, Leskovac"
+          },
+          {
+            "id": "118",
+            "name": "Užice-Norveških interniraca, Norveških interniraca 1B, Užice"
+          },
+          {
+            "id": "119",
+            "name": "Jagodina - Knez Miletina, Knez Miletina 2, Jagodina"
+          },
+          {
+            "id": "121",
+            "name": "Subotica - Pala Papa, Pala Papa 1, Subotica"
+          },
+          {
+            "id": "122",
+            "name": "Vršac - Nikole Neškovića, Nikole Neškovića 39, Vršac"
+          },
+          {
+            "id": "123",
+            "name": "Beograd - Obrenovački drum, Obrenovački drum 1, Beograd"
+          },
+          {
+            "id": "124",
+            "name": "Beograd - Tošin bunar, Tošin bunar 41, Beograd"
+          },
+          {
+            "id": "125",
+            "name": "Zrenjanin - Bul.Veljka Vlaho, Bulevar Veljka Vlahovića 64, Zrenjanin"
+          },
+          {
+            "id": "126",
+            "name": "Pančevo - Moše Pijade, Moše Pijade 104, Pančevo"
+          },
+          {
+            "id": "127",
+            "name": "Kragujevac - Kraljevačkog ba, Kraljevačkog bataljona 42A, Kragujevac"
+          },
+          {
+            "id": "128",
+            "name": "Beograd-Patrijarha Joankija, Patrijarha Joanikija 11v, Novi"
+          },
+          {
+            "id": "129",
+            "name": "Inđija - Kralja Petra I, Kralja Petra I 22, Inđija"
+          },
+          {
+            "id": "130",
+            "name": "Pančevo - Miloša Obrenovića, Miloša Obrenovića 12B, Pančevo"
+          },
+          {
+            "id": "131",
+            "name": "Gornji Milanovac-Živ. Mišića, Vojvode Živojina Mišića 24, Gornji Milanovac"
+          },
+          {
+            "id": "132",
+            "name": "Beograd - Vojvođanska, Vojvođanska 117, Beograd"
+          },
+          {
+            "id": "133",
+            "name": "Loznica - Luke Stevića, Luke Stevića 5, Loznica"
+          },
+          {
+            "id": "134",
+            "name": "Obrenovac - Cara Lazara, Cara Lazara 14, Beograd"
+          },
+          {
+            "id": "135",
+            "name": "Kragujevac - Save Kovačevića, Save Kovačevića 50B, Kragujevac"
+          },
+          {
+            "id": "136",
+            "name": "Novi Sad - Jovana Hranilović, Jovana Hranilovića 50, Novi Sad"
+          },
+          {
+            "id": "137",
+            "name": "Bečej - Danila Kiša, Danila Kiša 10a, Bečej"
+          },
+          {
+            "id": "139",
+            "name": "Kruševac - Krfska, Krfska 1, Kruševac"
+          },
+          {
+            "id": "140",
+            "name": "Pirot - Vojvode Mišića, Vojvode Mišića 31, Pirot"
+          },
+          {
+            "id": "141",
+            "name": "Čačak - Beogradska, Beogradska 1, Čačak"
+          },
+          {
+            "id": "142",
+            "name": "Paraćin - Carice Milice, Carice Milice 4, Paraćin"
+          },
+          {
+            "id": "143",
+            "name": "Vrbas - Maršala Tita, Maršala Tita 2, Vrbas"
+          },
+          {
+            "id": "144",
+            "name": "Beograd - Bulevar Kralja Ale, Bul. Kralja Aleksandra 405b, Beograd"
+          },
+          {
+            "id": "145",
+            "name": "Bačka Palanka - Kralja Petra, Kralja Petra Prvog 123, Bačka Palanka"
+          },
+          {
+            "id": "146",
+            "name": "Beograd - Avalska, Avalska 21, Beograd"
+          },
+          {
+            "id": "147",
+            "name": "Zaječar - Čupićeva 10A, Čupićeva 10A, Zaječar"
+          },
+          {
+            "id": "148",
+            "name": "Beograd - Smederevski put, Smederevski put 39, Beograd"
+          },
+          {
+            "id": "149",
+            "name": "Sremska Mitrovica-B.K.Veliko, Bul. Konstantina Velikog 21, Sremska Mitrovica"
+          },
+          {
+            "id": "150",
+            "name": "Surčin - Vojvođanska, Vojvođanska 101, Beograd"
+          },
+          {
+            "id": "151",
+            "name": "Apatin-Dimitrija Tucovića, Dimitrija Tucovića 54, Apatin"
+          },
+          {
+            "id": "152",
+            "name": "Valjevo - Pop Lukina, Pop Lukina 45, Valjevo"
+          },
+          {
+            "id": "153",
+            "name": "Beograd - Trogirska Padina, Trogirska Padina 2, Beograd"
+          },
+          {
+            "id": "155",
+            "name": "Novi Sad - Futoški put, Futoški put 48, Novi Sad"
+          },
+          {
+            "id": "156",
+            "name": "Beograd - Bul. Desp. Stefana, Bulevar Despota Stefana 99, Beograd"
+          },
+          {
+            "id": "158",
+            "name": "Beograd - Endija Vorhola, Endija Vorhola 5A, Beograd"
+          },
+          {
+            "id": "159",
+            "name": "Nova Pazova - Cara Dušana, Cara Dušana 155, Nova Pazova"
+          },
+          {
+            "id": "160",
+            "name": "Beograd - Višnjička ulica, Višnjička ulica 94, Beograd"
+          },
+          {
+            "id": "162",
+            "name": "Novi Pazar - Dimitrija Tucov, Dimitrija Tucovića 6a, Novi Pazar"
+          },
+          {
+            "id": "163",
+            "name": "Novi Sad - Temerinska, Temerinska 98A, Novi Sad"
+          },
+          {
+            "id": "164",
+            "name": "Niš - Blagoja Parovica, Blagoja Parovića 1b, Niš"
+          },
+          {
+            "id": "166",
+            "name": "Mladenovac - Kralja Petra, Kralja Petra I 50, Beograd"
+          },
+          {
+            "id": "167",
+            "name": "Požarevac - Đure Đakovića, Đure Đakovića 3B, Požarevac"
+          },
+          {
+            "id": "168",
+            "name": "Subotica 2 - Beogradski put, Beogradski put 115V, Subotica"
+          },
+          {
+            "id": "169",
+            "name": "Kruševac - Jug Bogdanova, Jug Bogdanova 23, Krusevac"
+          },
+          {
+            "id": "170",
+            "name": "Vranje- Bulevar Nikole Tesle, Bulevar Nikole Tesle 20, Vranje"
+          },
+          {
+            "id": "171",
+            "name": "Lazarevac - Vladike Nikolaja, Vl. Nikolaja Velimirovića 2, Lazarevac"
+          },
+          {
+            "id": "172",
+            "name": "Ćuprija - Cara Lazara 82, Cara Lazara 82, Ćuprija"
+          },
+          {
+            "id": "173",
+            "name": "Beograd - Autoput BG - Niš, Ulica Astrid Lindgren 19, Beograd"
+          },
+          {
+            "id": "174",
+            "name": "Novi Sad - Iva Andrića, Iva Andrića 16, Novi Sad"
+          },
+          {
+            "id": "175",
+            "name": "Negotin - Koste Todorovića, Koste Todorovića 1A, Negotin"
+          },
+          {
+            "id": "176",
+            "name": "Beograd - Galenika, Ulica Dunavskih virova 38, Beograd"
+          },
+          {
+            "id": "177",
+            "name": "Pozega, Knjaza Miloša 50, Pozega"
+          },
+          {
+            "id": "178",
+            "name": "Senta - Petefi Šandor, Ulica Petefi Šandora 45, Senta"
+          },
+          {
+            "id": "179",
+            "name": "Prokuplje - Vuka Karadžića, VukaStefanovića Karadžića 1A, Prokuplje"
+          },
+          {
+            "id": "180",
+            "name": "Prijepolje, Dušana Tomaševića Ćirka 97, Prijepolje"
+          },
+          {
+            "id": "181",
+            "name": "Kraljevo - Karađorđeva, Ulica Karadjordjeva 153, Kraljevo"
+          },
+          {
+            "id": "184",
+            "name": "Obrenovac - Kralja Petra I, Kralja Aleksandra I 159, Beograd"
+          },
+          {
+            "id": "186",
+            "name": "Smederevska Palanka, Ulica Sindjeliceva 13, Smederevska Palanka"
+          },
+          {
+            "id": "188",
+            "name": "Svilajnac, Ulica Kneza Milosa 4, Svilajnac"
+          },
+          {
+            "id": "189",
+            "name": "Zlatibor, Ulica Miladina Pecinara 2a, Cajetina"
+          },
+          {
+            "id": "190",
+            "name": "Nis - Somborska, Bul. Svetog Pantelejmona 93b, Nis"
+          },
+          {
+            "id": "193",
+            "name": "Beograd - Sava Centar, Ulica Milentija Popovica 9, Beograd"
+          },
+          {
+            "id": "194",
+            "name": "Beograd - Bezanijska Kosa, Partizanske Avijacije 28, Beograd"
+          },
+          {
+            "id": "195",
+            "name": "Backa Topola, Glavna 85, Backa Topola"
+          },
+          {
+            "id": "196",
+            "name": "Sid, Sremskog fronta 1a, Sid"
+          },
+          {
+            "id": "199",
+            "name": "Stari Banovci, Milenka Pevca 16, Stara Pazova"
+          },
+          {
+            "id": "200",
+            "name": "Smederevo - Crvene Armije, Ulica Crvene armije bb, Smederevo"
+          },
+          {
+            "id": "202",
+            "name": "Aranđelovac, Ulica Zantlijska 85, Aranđelovac"
+          },
+          {
+            "id": "203",
+            "name": "Vrnjacka Banja, Kneza Milosa 144g, Vrnjacka Banja"
+          },
+          {
+            "id": "204",
+            "name": "Cacak - Stop Shop, Bul. Vuka Karadzica 86/86a, Cacak"
+          },
+          {
+            "id": "205",
+            "name": "Ruma, Glavna 300, Ruma"
+          },
+          {
+            "id": "206",
+            "name": "Subotica 3 - Somborski put, Somborski put 58, Subotica"
+          },
+          {
+            "id": "208",
+            "name": "Niš - Vojvode Putnika, Niš - Vojvode Putnika 1D, Niš"
+          },
+          {
+            "id": "209",
+            "name": "Kragujevac III, Avalska 60V, Kragujevac"
+          },
+          {
+            "id": "215",
+            "name": "Sremska Mitrovica II, Petra Preradovića, Sremska Mitrovica"
+          }
+        ],
+        "price_list_dates": [
+          "2026-12-11"
+        ],
+        "price_list_date_source": "column",
+        "format": {
+          "encoding": "mixed cp1250/utf-8",
+          "bom": false,
+          "line_endings": "LF",
+          "delimiter": ";",
+          "header": [
+            "Broj prodavnice",
+            "Naziv proizvoda",
+            "Robna marka",
+            "Barkod proizvoda",
+            "Jedinica mere",
+            "Datum cenovnika",
+            "Redovna cena",
+            "Cena po jedinici mere",
+            "Snižena cena",
+            "Datum početka sniženja",
+            "Datum kraja sniženja",
+            "Stopa PDV"
+          ],
+          "column_map": {
+            "Broj prodavnice": "(not standard) store_id",
+            "Naziv proizvoda": "Naziv proizvoda",
+            "Robna marka": "Robna marka",
+            "Barkod proizvoda": "Barkod proizvoda",
+            "Jedinica mere": "Jedinica mere",
+            "Datum cenovnika": "Datum cenovnika",
+            "Redovna cena": "Redovna cena",
+            "Cena po jedinici mere": "Cena po jedinici mere",
+            "Snižena cena": "Snižena cena",
+            "Datum početka sniženja": "Datum početka sniženja",
+            "Datum kraja sniženja": "Datum kraja sniženja",
+            "Stopa PDV": "Stopa PDV"
+          },
+          "missing_standard_columns": [
+            "KATEGORIJA",
+            "NAZIV KATEGORIJE",
+            "Naziv trgovca - formata",
+            "VRSTA_CENOVNIKA"
+          ],
+          "extra_columns": [
+            "Broj prodavnice"
+          ],
+          "unit_column_holds": "unit",
+          "row_counts": {
+            "barcode_leading_apostrophe": 289198,
+            "brand_placeholder": 107016,
+            "data_rows": 289198,
+            "empty_rows": 546,
+            "fields_unicode_normalized": 91,
+            "fields_with_stray_whitespace": 1183,
+            "lines": 289835,
+            "lines_cp1250": 147108,
+            "lines_utf8": 273,
+            "store_banner_rows": 91
+          },
+          "value_formats": {
+            "Cena po jedinici mere": {
+              "decimal comma": 289198
+            },
+            "Datum cenovnika": {
+              "DD-MM-YYYY": 289198
+            },
+            "Datum kraja sniženja": {
+              "empty": 283191,
+              "DD-MM-YYYY": 6007
+            },
+            "Datum početka sniženja": {
+              "empty": 283191,
+              "DD-MM-YYYY": 6007
+            },
+            "Redovna cena": {
+              "decimal comma": 289198
+            },
+            "Snižena cena": {
+              "empty": 283191,
+              "decimal comma": 6007
+            }
+          },
+          "notes": [
+            "Mostly Windows-1250, but 273 lines are UTF-8; decoded line by line.",
+            "No 'VRSTA_CENOVNIKA' column; all rows treated as the current list.",
+            "Barcodes carry a leading apostrophe (spreadsheet text marker).",
+            "Each store's block starts with a banner row ('==== FILIJALA: <no> <name> ===='); 91 banners, 546 empty rows."
+          ]
+        }
+      },
+      {
+        "chain": "maxi",
+        "chain_name": "Maxi",
+        "source_page": "https://www.maxi.rs/cenovnici",
+        "source_note": "one CSV per store",
+        "file": "data/manual/maxi/MEGA_MAXI_01_VILINE_VODE_BB_PALILULA_BEOGRAD_20261212.csv",
+        "sha256": "ec54679f78a91109855eece48bc46723a70886dc096d3f0e27ecd3b5d276e769",
+        "size_bytes": 1774142,
+        "stores": [
+          {
+            "id": "MEGA MAXI 01 VILINE VODE BB PALILULA BEOGRAD",
+            "name": "MEGA MAXI 01 VILINE VODE BB PALILULA BEOGRAD"
+          }
+        ],
+        "price_list_dates": [
+          "2026-12-12"
+        ],
+        "price_list_date_source": "file name",
+        "format": {
+          "encoding": "utf-8",
+          "bom": true,
+          "line_endings": "LF",
+          "delimiter": ";",
+          "header": [
+            "NAZIV PROIZVODA",
+            "ROBNA MARKA",
+            "BARKOD PROIZVODA",
+            "JEDINICA MERE",
+            "PRODAJNA CENA",
+            "CENA PO JEDINICI MERE",
+            "SNIZENA CENA",
+            "DATUM POCETKA PROMOCIJE",
+            "DATUM KRAJA PROMOCIJE",
+            "VRSTA CENOVNIKA"
+          ],
+          "column_map": {
+            "NAZIV PROIZVODA": "Naziv proizvoda",
+            "ROBNA MARKA": "Robna marka",
+            "BARKOD PROIZVODA": "Barkod proizvoda",
+            "JEDINICA MERE": "Jedinica mere",
+            "PRODAJNA CENA": "Redovna cena",
+            "CENA PO JEDINICI MERE": "Cena po jedinici mere",
+            "SNIZENA CENA": "Snižena cena",
+            "DATUM POCETKA PROMOCIJE": "Datum početka sniženja",
+            "DATUM KRAJA PROMOCIJE": "Datum kraja sniženja",
+            "VRSTA CENOVNIKA": "VRSTA_CENOVNIKA"
+          },
+          "missing_standard_columns": [
+            "KATEGORIJA",
+            "NAZIV KATEGORIJE",
+            "Naziv trgovca - formata",
+            "Datum cenovnika",
+            "Stopa PDV"
+          ],
+          "extra_columns": [],
+          "unit_column_holds": "quantity",
+          "row_counts": {
+            "brand_empty": 3430,
+            "brand_placeholder": 2,
+            "data_rows": 16312,
+            "fields_with_stray_whitespace": 763,
+            "lines": 16312
+          },
+          "value_formats": {
+            "Cena po jedinici mere": {
+              "decimal point + 'rsd' + '/unit'": 12919,
+              "integer + 'rsd' + '/unit'": 3382,
+              "decimal point, no leading zero + 'rsd' + '/unit'": 7,
+              "no number": 4
+            },
+            "Datum kraja sniženja": {
+              "empty": 12062,
+              "DD-MON-YY": 4250
+            },
+            "Datum početka sniženja": {
+              "empty": 12062,
+              "DD-MON-YY": 4250
+            },
+            "Redovna cena": {
+              "decimal point + 'rsd'": 12563,
+              "integer + 'rsd'": 3738,
+              "decimal point, no leading zero + 'rsd'": 7,
+              "no number": 4
+            },
+            "Snižena cena": {
+              "empty": 12062,
+              "decimal point + 'rsd'": 3665,
+              "integer + 'rsd'": 585
+            }
+          },
+          "notes": [
+            "Header names differ from the standard: 'NAZIV PROIZVODA' -> 'Naziv proizvoda'; 'ROBNA MARKA' -> 'Robna marka'; 'BARKOD PROIZVODA' -> 'Barkod proizvoda'; 'JEDINICA MERE' -> 'Jedinica mere'; 'PRODAJNA CENA' -> 'Redovna cena'; 'CENA PO JEDINICI MERE' -> 'Cena po jedinici mere'; 'SNIZENA CENA' -> 'Snižena cena'; 'DATUM POCETKA PROMOCIJE' -> 'Datum početka sniženja'; 'DATUM KRAJA PROMOCIJE' -> 'Datum kraja sniženja'; 'VRSTA CENOVNIKA' -> 'VRSTA_CENOVNIKA'.",
+            "'Jedinica mere' holds the pack quantity in the unit-price unit (e.g. '.6' with 'rsd/kg'), not a unit; the unit is taken from the unit-price suffix.",
+            "No 'Datum cenovnika' column; price-list date taken from the file name.",
+            "Store identified from the file name: 'MEGA MAXI 01 VILINE VODE BB PALILULA BEOGRAD'."
+          ]
+        }
+      },
+      {
+        "chain": "maxi",
+        "chain_name": "Maxi",
+        "source_page": "https://www.maxi.rs/cenovnici",
+        "source_note": "one CSV per store",
+        "file": "data/manual/maxi/MEGA_MAXI_02_NOVI_SAD_TEKELIJINA_BB_NOVI_SAD_NOVI_SAD_20261212.csv",
+        "sha256": "bd7f05f099cc4da073fdbffe038f11e5f426f8ac9ee8bcc3c53105d64ce01ada",
+        "size_bytes": 1689188,
+        "stores": [
+          {
+            "id": "MEGA MAXI 02 NOVI SAD TEKELIJINA BB NOVI SAD NOVI SAD",
+            "name": "MEGA MAXI 02 NOVI SAD TEKELIJINA BB NOVI SAD NOVI SAD"
+          }
+        ],
+        "price_list_dates": [
+          "2026-12-12"
+        ],
+        "price_list_date_source": "file name",
+        "format": {
+          "encoding": "utf-8",
+          "bom": true,
+          "line_endings": "LF",
+          "delimiter": ";",
+          "header": [
+            "NAZIV PROIZVODA",
+            "ROBNA MARKA",
+            "BARKOD PROIZVODA",
+            "JEDINICA MERE",
+            "PRODAJNA CENA",
+            "CENA PO JEDINICI MERE",
+            "SNIZENA CENA",
+            "DATUM POCETKA PROMOCIJE",
+            "DATUM KRAJA PROMOCIJE",
+            "VRSTA CENOVNIKA"
+          ],
+          "column_map": {
+            "NAZIV PROIZVODA": "Naziv proizvoda",
+            "ROBNA MARKA": "Robna marka",
+            "BARKOD PROIZVODA": "Barkod proizvoda",
+            "JEDINICA MERE": "Jedinica mere",
+            "PRODAJNA CENA": "Redovna cena",
+            "CENA PO JEDINICI MERE": "Cena po jedinici mere",
+            "SNIZENA CENA": "Snižena cena",
+            "DATUM POCETKA PROMOCIJE": "Datum početka sniženja",
+            "DATUM KRAJA PROMOCIJE": "Datum kraja sniženja",
+            "VRSTA CENOVNIKA": "VRSTA_CENOVNIKA"
+          },
+          "missing_standard_columns": [
+            "KATEGORIJA",
+            "NAZIV KATEGORIJE",
+            "Naziv trgovca - formata",
+            "Datum cenovnika",
+            "Stopa PDV"
+          ],
+          "extra_columns": [],
+          "unit_column_holds": "quantity",
+          "row_counts": {
+            "brand_empty": 3232,
+            "brand_placeholder": 2,
+            "data_rows": 15502,
+            "fields_with_stray_whitespace": 732,
+            "lines": 15502
+          },
+          "value_formats": {
+            "Cena po jedinici mere": {
+              "decimal point + 'rsd' + '/unit'": 12296,
+              "integer + 'rsd' + '/unit'": 3195,
+              "decimal point, no leading zero + 'rsd' + '/unit'": 7,
+              "no number": 4
+            },
+            "Datum kraja sniženja": {
+              "empty": 11398,
+              "DD-MON-YY": 4104
+            },
+            "Datum početka sniženja": {
+              "empty": 11398,
+              "DD-MON-YY": 4104
+            },
+            "Redovna cena": {
+              "decimal point + 'rsd'": 11913,
+              "integer + 'rsd'": 3578,
+              "decimal point, no leading zero + 'rsd'": 7,
+              "no number": 4
+            },
+            "Snižena cena": {
+              "empty": 11398,
+              "decimal point + 'rsd'": 3521,
+              "integer + 'rsd'": 583
+            }
+          },
+          "notes": [
+            "Header names differ from the standard: 'NAZIV PROIZVODA' -> 'Naziv proizvoda'; 'ROBNA MARKA' -> 'Robna marka'; 'BARKOD PROIZVODA' -> 'Barkod proizvoda'; 'JEDINICA MERE' -> 'Jedinica mere'; 'PRODAJNA CENA' -> 'Redovna cena'; 'CENA PO JEDINICI MERE' -> 'Cena po jedinici mere'; 'SNIZENA CENA' -> 'Snižena cena'; 'DATUM POCETKA PROMOCIJE' -> 'Datum početka sniženja'; 'DATUM KRAJA PROMOCIJE' -> 'Datum kraja sniženja'; 'VRSTA CENOVNIKA' -> 'VRSTA_CENOVNIKA'.",
+            "'Jedinica mere' holds the pack quantity in the unit-price unit (e.g. '.6' with 'rsd/kg'), not a unit; the unit is taken from the unit-price suffix.",
+            "No 'Datum cenovnika' column; price-list date taken from the file name.",
+            "Store identified from the file name: 'MEGA MAXI 02 NOVI SAD TEKELIJINA BB NOVI SAD NOVI SAD'."
+          ]
+        }
+      },
+      {
+        "chain": "maxi",
+        "chain_name": "Maxi",
+        "source_page": "https://www.maxi.rs/cenovnici",
+        "source_note": "one CSV per store",
+        "file": "data/manual/maxi/MEGA_MAXI_NIS_BULEVAR_12_FEBRUARA_80_CRVENI_KRST_NIS_20261212.csv",
+        "sha256": "566714e702e880a28e8dfd7403df670f98223e6809979e449a3b470cfe03f483",
+        "size_bytes": 1685549,
+        "stores": [
+          {
+            "id": "MEGA MAXI NIS BULEVAR 12 FEBRUARA 80 CRVENI KRST NIS",
+            "name": "MEGA MAXI NIS BULEVAR 12 FEBRUARA 80 CRVENI KRST NIS"
+          }
+        ],
+        "price_list_dates": [
+          "2026-12-12"
+        ],
+        "price_list_date_source": "file name",
+        "format": {
+          "encoding": "utf-8",
+          "bom": true,
+          "line_endings": "LF",
+          "delimiter": ";",
+          "header": [
+            "NAZIV PROIZVODA",
+            "ROBNA MARKA",
+            "BARKOD PROIZVODA",
+            "JEDINICA MERE",
+            "PRODAJNA CENA",
+            "CENA PO JEDINICI MERE",
+            "SNIZENA CENA",
+            "DATUM POCETKA PROMOCIJE",
+            "DATUM KRAJA PROMOCIJE",
+            "VRSTA CENOVNIKA"
+          ],
+          "column_map": {
+            "NAZIV PROIZVODA": "Naziv proizvoda",
+            "ROBNA MARKA": "Robna marka",
+            "BARKOD PROIZVODA": "Barkod proizvoda",
+            "JEDINICA MERE": "Jedinica mere",
+            "PRODAJNA CENA": "Redovna cena",
+            "CENA PO JEDINICI MERE": "Cena po jedinici mere",
+            "SNIZENA CENA": "Snižena cena",
+            "DATUM POCETKA PROMOCIJE": "Datum početka sniženja",
+            "DATUM KRAJA PROMOCIJE": "Datum kraja sniženja",
+            "VRSTA CENOVNIKA": "VRSTA_CENOVNIKA"
+          },
+          "missing_standard_columns": [
+            "KATEGORIJA",
+            "NAZIV KATEGORIJE",
+            "Naziv trgovca - formata",
+            "Datum cenovnika",
+            "Stopa PDV"
+          ],
+          "extra_columns": [],
+          "unit_column_holds": "quantity",
+          "row_counts": {
+            "brand_empty": 3223,
+            "brand_placeholder": 2,
+            "data_rows": 15488,
+            "fields_with_stray_whitespace": 735,
+            "lines": 15488
+          },
+          "value_formats": {
+            "Cena po jedinici mere": {
+              "decimal point + 'rsd' + '/unit'": 12326,
+              "integer + 'rsd' + '/unit'": 3151,
+              "decimal point, no leading zero + 'rsd' + '/unit'": 7,
+              "no number": 4
+            },
+            "Datum kraja sniženja": {
+              "empty": 11463,
+              "DD-MON-YY": 4025
+            },
+            "Datum početka sniženja": {
+              "empty": 11463,
+              "DD-MON-YY": 4025
+            },
+            "Redovna cena": {
+              "decimal point + 'rsd'": 12015,
+              "integer + 'rsd'": 3462,
+              "decimal point, no leading zero + 'rsd'": 7,
+              "no number": 4
+            },
+            "Snižena cena": {
+              "empty": 11463,
+              "decimal point + 'rsd'": 3441,
+              "integer + 'rsd'": 584
+            }
+          },
+          "notes": [
+            "Header names differ from the standard: 'NAZIV PROIZVODA' -> 'Naziv proizvoda'; 'ROBNA MARKA' -> 'Robna marka'; 'BARKOD PROIZVODA' -> 'Barkod proizvoda'; 'JEDINICA MERE' -> 'Jedinica mere'; 'PRODAJNA CENA' -> 'Redovna cena'; 'CENA PO JEDINICI MERE' -> 'Cena po jedinici mere'; 'SNIZENA CENA' -> 'Snižena cena'; 'DATUM POCETKA PROMOCIJE' -> 'Datum početka sniženja'; 'DATUM KRAJA PROMOCIJE' -> 'Datum kraja sniženja'; 'VRSTA CENOVNIKA' -> 'VRSTA_CENOVNIKA'.",
+            "'Jedinica mere' holds the pack quantity in the unit-price unit (e.g. '.6' with 'rsd/kg'), not a unit; the unit is taken from the unit-price suffix.",
+            "No 'Datum cenovnika' column; price-list date taken from the file name.",
+            "Store identified from the file name: 'MEGA MAXI NIS BULEVAR 12 FEBRUARA 80 CRVENI KRST NIS'."
+          ]
+        }
+      }
+    ]
+  }
+}
