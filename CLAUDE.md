@@ -20,9 +20,20 @@ This is a public portfolio repo. Honest, measured numbers matter more than featu
 4. **Never commit** `.env`, anything under `data/`, images, caches or raw API responses. Run `git status` before every commit.
 5. **Keep it small.** Python 3.12 with httpx, tenacity, pillow, polars, rapidfuzz, typer, python-dotenv. No database server, Docker, web framework or ML model unless I ask. Ask before adding a dependency.
 6. **Tests.** pytest. Write or extend tests before changing parsing or scoring logic. Never weaken or delete an existing test case to make it pass; tell me instead. Before each commit run `python -m pytest` and `ruff check . && ruff format --check .`.
-7. **Git.** Small commits with clear messages after each working step. Don't push, don't rewrite history, don't delete files I created without asking.
+7. **Git.** After each step: tests and ruff pass, a review subagent that hasn't seen the work checks the changes against the Review checklist, you fix what it finds, commit, then push to origin main. Never force-push or rewrite history. Don't delete files I created without asking.
 8. **Public repo.** No personal data and nothing about clients or job applications in code, docs or commit messages.
 9. **Labels are mine.** Never create, guess or edit evaluation labels.
+
+## Review checklist
+
+- No `.env`, data, images, caches or raw API responses tracked (`git ls-files`) or ever committed (`git log --all -- .env`).
+- No secrets, absolute local paths or usernames in committed files, including `reports/*.json`.
+- Every number in README.md matches `reports/*.json`.
+- README status, coverage and caveats are accurate, and nothing unbuilt is presented as done.
+- The mermaid diagram and "Run it" commands match the code.
+- The repo works from a clean clone: clone to a temp dir and run the tests there with `PYTHONPATH=src` (don't pip install it).
+- The code is readable, with no dead code.
+- Nothing about clients or job applications.
 
 ## Environment
 
