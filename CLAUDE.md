@@ -29,20 +29,50 @@ This is a public portfolio repo. Honest, measured numbers matter more than featu
 - WSL2 (Ubuntu), conda env `bim`. `which python` should point into `envs/bim`; if it doesn't, prefix commands with `conda run -n bim`.
 - Install: `pip install -e ".[dev]"`. CLI entry point: `bim` (typer app in `cli.py`).
 
-## Data source: retailer price lists on data.gov.rs
+## Data sources
 
-From the rulebook (Pravilnik o uslovima, sadržaju i načinu objavljivanja cenovnika, Sl. glasnik RS 76/2026). **Verify each point against the real files and correct this section where reality differs.**
+**data.gov.rs is not reachable from the author's network.** Every request (API, home page, also in a browser) gets `403 Forbidden` from the portal's front end (checked December 2026). Don't try to get around it. The pipeline therefore runs on price lists downloaded by hand from the chains' own websites, which the law also requires them to publish in machine-readable form. They live in `data/manual/<chain>/` and are registered with `bim fetch --from-dir data/manual`. This is a sample of chains and stores, never the national dataset; say so wherever numbers are shown.
 
-- The portal runs uData. API base `https://data.gov.rs/api/1/` (`/datasets/?q=...`, `/organizations/`). Docs: https://data.gov.rs/rs/apidoc
-- One dataset per retailer, holding one CSV with a fixed, undated name like `cene_proizvoda_<retailer>.csv`.
-- UTF-8; delimiter probably `;` (detect it); decimal point `.`; dates `DD-MM-YYYY`; empty values are blank.
-- Columns in order: `KATEGORIJA`, `NAZIV KATEGORIJE`, `Naziv proizvoda`, `Robna marka`, `Barkod proizvoda`, `Jedinica mere`, `Naziv trgovca - formata`, `Datum cenovnika`, `Redovna cena`, `Cena po jedinici mere`, `Snižena cena`, `Datum početka sniženja`, `Datum kraja sniženja`, `Stopa PDV`, `VRSTA_CENOVNIKA`.
-- `VRSTA_CENOVNIKA`: keep `VAŽEĆI_CENOVNIK` rows (current list); `MESEČNI_PRESEK` rows are month-start snapshots.
-- `Barkod proizvoda` should be 13-digit text. The rulebook doesn't say what happens for products without a barcode.
-- There is no pack-size column. `Jedinica mere` is one of kg, g, l, ml, kom, pak; the size is in the product name.
-- Chains with outlet-specific prices publish each outlet's list; `Naziv trgovca - formata` names the outlet or format. Expect the same barcode many times.
-- 25 product categories, including fresh produce and meat, so expect many in-store codes.
-- Expect deviations: header variants, stray whitespace, Cyrillic names, barcodes as numbers or in scientific notation, missing barcodes. Count and log every deviation; never drop rows silently.
+`pricelists.read_price_list` detects each file's encoding, delimiter, header and value formats and maps them to the standard columns below. `fetch --from-dir` logs every difference to the terminal and to `reports/sources.json` (chain, stores, price-list dates, sha256, source page, format log). Rows that can't be used are kept with a reason code; never drop rows silently.
+
+### Standard layout (rulebook, unverified)
+
+From the rulebook (Pravilnik o uslovima, sadržaju i načinu objavljivanja cenovnika, Sl. glasnik RS 76/2026). None of this could be checked against portal files.
+
+- The portal runs uData. API base `https://data.gov.rs/api/1/` (`/datasets/?q=...`). One dataset per retailer, one CSV with a fixed, undated name like `cene_proizvoda_<retailer>.csv`, covering all outlets; month-start snapshots stay in the file next to the current list.
+- Columns: `KATEGORIJA`, `NAZIV KATEGORIJE`, `Naziv proizvoda`, `Robna marka`, `Barkod proizvoda`, `Jedinica mere`, `Naziv trgovca - formata`, `Datum cenovnika`, `Redovna cena`, `Cena po jedinici mere`, `Snižena cena`, `Datum početka sniženja`, `Datum kraja sniženja`, `Stopa PDV`, `VRSTA_CENOVNIKA` (`VAŽEĆI_CENOVNIK` = current list, kept; `MESEČNI_PRESEK` = month-start snapshot).
+
+### Lidl (`data/manual/lidl/`, from https://www.lidl.rs, link "Lidl cenovnik")
+
+Verified on the file with price-list date 11-12-2026.
+
+- One file for all stores: `Lidl_cenovnik_proizvoda_po_prodavnicama.csv`, no date in the name.
+- Encoding: Windows-1250, but a few lines are UTF-8 (names with `μ`, `ć`, `č`, one with a combining accent). Decode line by line (UTF-8 if valid, else Windows-1250) and NFC-normalize. No BOM, LF, `;`, standard CSV quoting with doubled quotes.
+- 12 columns: `Broj prodavnice` (store number, not in the standard), then the standard names for product, brand, barcode, unit, date, prices, sale dates and VAT. Missing: `KATEGORIJA`, `NAZIV KATEGORIJE`, `Naziv trgovca - formata`, `VRSTA_CENOVNIKA` (all rows are treated as the current list).
+- Each store's block starts with a banner row whose first field is `====== FILIJALA: 101  Zrenjanin - <street> , <address> , <city> ======`, followed by filler rows `;;;';;;;;;;;`. Store names come from the banners.
+- Barcodes: always 13 digits with a leading apostrophe (`'4056489508649`). EAN-8 codes are zero-padded (`'0000054491472`); `'0000000000000` is a placeholder; variable-measure codes appear as templates with zeroed weight digits.
+- Prices with decimal comma (`549,99`); dates `DD-MM-YYYY`; VAT `10` or `20`.
+- `Jedinica mere`: `kg`, `g`, `l`, `ml`, `kom.`, `m`, `br.pranja`, `listić`. The unit price is per kg or l for most rows, but some `g` rows are priced per 100 g (`Airwaves 14g`: 86,99 → 621,36).
+- Brand placeholders: `Brend` and `RM NIJE DEFINISANA` (treated as no brand).
+- Names carry internal tokens such as `MK30`, `SK2`, `MK14,7` (meaning unknown) and often end with the declared pack size, sometimes after a descriptive one: `Bio Hummus (200g) SK1 200g`, `Ajvar blagi (OM 690g) MK12 720ml` (OM = drained weight). Some names have a leading space.
+
+### Maxi (`data/manual/maxi/`, from https://www.maxi.rs/cenovnici)
+
+Verified on three Mega Maxi hypermarkets, files dated 20261212.
+
+- One file per store, named `MEGA_MAXI_<nn>_<address>_<city>_<YYYYMMDD>.csv`; the Niš file has no store number. The name is the only source of store and price-list date.
+- UTF-8 with BOM, LF, `;`, no quoting.
+- 10 upper-case columns without diacritics: `NAZIV PROIZVODA`, `ROBNA MARKA`, `BARKOD PROIZVODA`, `JEDINICA MERE`, `PRODAJNA CENA` (= `Redovna cena`), `CENA PO JEDINICI MERE`, `SNIZENA CENA`, `DATUM POCETKA PROMOCIJE` / `DATUM KRAJA PROMOCIJE` (= sale start/end), `VRSTA CENOVNIKA` (space, not underscore; only `VAŽEĆI_CENOVNIK`). Missing: `KATEGORIJA`, `NAZIV KATEGORIJE`, `Naziv trgovca - formata`, `Datum cenovnika`, `Stopa PDV`.
+- `JEDINICA MERE` holds the **pack quantity in the reference unit**, not a unit: `.6` (no leading zero) means 0.6 kg. The unit is the unit-price suffix: `1333.32 rsd/kg` (`kg`, `lit`, `kom`, `rln`). So Maxi does carry a pack-size column.
+- Prices with decimal point and a ` rsd` suffix; a handful of rows have no price (` rsd`). Promotion dates `DD-MON-YY` with English month abbreviations (`28-OCT-26`).
+- Barcodes are plain digits of mixed length: 13; 12 (UPC-A); 11 (UPC-A that lost its leading zero); 8 (EAN-8); 7 (store-internal, prefixes 23, 27, 28); 14 (GTIN-14 with indicator 9 = variable measure, 1 = case, or a leading 0). No duplicate barcodes within a file.
+- Brand is empty on about a fifth of the rows; `Maxi` is the private label.
+
+### Common to both
+
+- No category columns, so no category filter is possible.
+- No Cyrillic in names or headers (the reader still handles it).
+- No scientific-notation barcodes and no barcodes stored as floats.
 
 ## Domain rules
 
@@ -56,7 +86,7 @@ From the rulebook (Pravilnik o uslovima, sadržaju i načinu objavljivanja cenov
 
 ## Pipeline stages (`bim <stage>`)
 
-1. `fetch`: find the price-list datasets through the API and download them to `data/raw/`, skipping unchanged files. Record source URLs in `reports/sources.json`.
+1. `fetch`: find the price-list datasets through the API and download them to `data/raw/`, skipping unchanged files. Record source URLs in `reports/sources.json`. `fetch --from-dir data/manual` registers hand-downloaded chain files instead (see Data sources); both write their own section of `sources.json`.
 2. `profile`: load current rows, normalize, dedupe, classify, parse sizes, write `data/interim/products.parquet`. Write counts to `reports/profile.json`: rows, retailers, unique GTINs, invalid, in-store, 860 vs other, size-parse rate, price cross-check agreement, estimated Serper calls and cost for a full run.
 3. `retrieve`: per product, Open Food Facts by barcode (free), then Serper images by barcode, then Serper images by brand + name + size (`gl=rs`). Stop early on a clear match. asyncio with a semaphore (`HTTP_CONCURRENCY`), tenacity retries with backoff on 429, 5xx and timeouts, resumable through a status table.
 4. `score`: score candidates on metadata first (size in title vs record, brand and name tokens, barcode in title or link, source domain, image dimensions). Download the top 2 candidates, verify them, convert to `data/images/{gtin}.webp`. Decision and reason code go to `data/out/results.csv`; counts go to `reports/summary.json`.
@@ -77,9 +107,10 @@ Confirm field names against a real cached response before relying on them.
 ```
 src/barcode_image_matcher/
   cli.py  config.py  cache.py  gtin.py  sizes.py  scoring.py  images.py
+  pricelists.py (read any price-list layout)  profiling.py (bim profile)
   labeling.py  metrics.py  report.py
-  sources/  datagov.py  off.py  serper.py
+  sources/  datagov.py  manual.py (--from-dir)  off.py  serper.py
 tests/
 reports/   committed: small aggregated JSON/CSV only
-data/      ignored: raw/  interim/  out/  images/  cache.sqlite
+data/      ignored: manual/  raw/  interim/  out/  images/  cache.sqlite
 ```
