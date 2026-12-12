@@ -1,0 +1,32 @@
+# Secrets
+.env
+
+# Data, caches, downloaded images and API responses (never committed)
+data/
+*.sqlite
+*.sqlite3
+*.db
+*.parquet
+*.webp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+
+# Claude Code personal files
+.claude/settings.local.json
+CLAUDE.local.md

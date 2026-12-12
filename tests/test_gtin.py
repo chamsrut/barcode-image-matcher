@@ -1,0 +1,57 @@
+"""Seed tests for barcode handling. Extend them; don't weaken them."""
+
+import pytest
+
+from barcode_image_matcher.gtin import classify_gtin, is_valid_gtin, normalize_gtin
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("4006381333931", "4006381333931"),
+        (" 4006381333931 ", "4006381333931"),
+        ("4006381333931.0", "4006381333931"),  # float artefact from a spreadsheet export
+        (4006381333931, "4006381333931"),
+        ("036000291452", "0036000291452"),  # UPC-A, left-padded to 13 digits
+        ("00036000291452", "0036000291452"),  # GTIN-14 with a leading zero
+        ("73513537", "73513537"),  # EAN-8 stays as it is
+        ("8.60004E+12", None),  # scientific notation: the digits are lost
+        ("", None),
+        (None, None),
+        ("abc", None),
+        ("12345", None),
+    ],
+)
+def test_normalize_gtin(raw, expected):
+    assert normalize_gtin(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("code", "valid"),
+    [
+        ("4006381333931", True),
+        ("4006381333932", False),
+        ("0036000291452", True),
+        ("73513537", True),
+        ("73513536", False),
+        ("123", False),
+        ("", False),
+    ],
+)
+def test_is_valid_gtin(code, valid):
+    assert is_valid_gtin(code) is valid
+
+
+@pytest.mark.parametrize(
+    ("code", "kind"),
+    [
+        ("4006381333931", "other"),
+        ("8600001234569", "serbian"),
+        ("2001234567893", "in_store"),  # variable-measure / in-store range 20-29
+        ("0212345678909", "in_store"),  # UPC number system 2, padded
+        ("0412345678903", "in_store"),  # UPC number system 4, padded
+        ("4006381333932", "invalid"),  # wrong check digit
+    ],
+)
+def test_classify_gtin(code, kind):
+    assert classify_gtin(code) == kind

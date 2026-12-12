@@ -1,0 +1,9 @@
+name: bim
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - gh
+# Then, inside the repo with the env active:
+#   pip install -e ".[dev]"
