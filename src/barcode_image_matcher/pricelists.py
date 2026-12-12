@@ -88,8 +88,8 @@ _HEADER_TO_STANDARD.update(
 # Columns that are not in the standard but carry useful information.
 _EXTRA_FIELDS = {"broj prodavnice": "store_id"}
 
-# Brand values that mean "no brand given".
-BRAND_PLACEHOLDERS = {"brend", "rm nije definisana", "nije definisana", "-", "n a"}
+# Brand values that mean "no brand given" (compared with header_key, so "N/A" -> "n a").
+BRAND_PLACEHOLDERS = {"brend", "rm nije definisana", "nije definisana", "n a"}
 
 _BANNER = re.compile(r"^=+\s*FILIJALA:\s*(?P<id>[\w-]+)\s+(?P<name>.*?)\s*=+\s*$", re.IGNORECASE)
 _FILENAME_DATE = re.compile(r"[_-](?P<date>20\d{6})$")
@@ -104,7 +104,7 @@ _MONEY = re.compile(
     re.IGNORECASE,
 )
 _QUANTITY = re.compile(r"^\d*[.,]?\d+$")
-_UNIT_ALIASES = {"lit": "l", "litar": "l", "kom": "kom", "kg": "kg", "rln": "rln"}
+_UNIT_ALIASES = {"lit": "l", "litar": "l"}
 
 
 @dataclass
@@ -279,6 +279,12 @@ def parse_date(text: str, report: FileReport, kind: str) -> date | None:
         return value
     report.fmt(kind, "unparseable")
     return None
+
+
+def is_brand_placeholder(brand: str) -> bool:
+    """True for filler brands such as "Brend", "RM NIJE DEFINISANA", "N/A" or "-"."""
+    key = header_key(brand)
+    return bool(brand.strip()) and (not key or key in BRAND_PLACEHOLDERS)
 
 
 def normalize_unit(text: str | None) -> str | None:
@@ -497,7 +503,7 @@ def read_price_list(path: Path, chain: str, display_path: str | None = None) -> 
         for f in ("category_code", "category_name", "name", "retailer_format"):
             rec[f] = raw.get(f) or None
         brand = raw.get("brand") or ""
-        if header_key(brand) in BRAND_PLACEHOLDERS:
+        if is_brand_placeholder(brand):
             report.counts["brand_placeholder"] += 1
             brand = ""
         elif not brand:

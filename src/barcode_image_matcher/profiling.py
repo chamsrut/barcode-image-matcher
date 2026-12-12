@@ -40,6 +40,11 @@ _REFERENCE_UNITS: dict[str, tuple[str, tuple[tuple[float, str], ...]]] = {
 }
 
 
+def _ranked(counts: Counter) -> dict[str, int]:
+    """Counts as a dict, largest first and ties by name, so reruns write identical JSON."""
+    return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
 def cross_check(
     size: PackSize | None, ref_unit: str | None, implied: float | None, from_pack_qty: bool
 ) -> tuple[str, str]:
@@ -81,7 +86,7 @@ class ProfileResult:
 
 
 def input_files(sources: dict[str, Any], root: Path) -> list[tuple[str, Path]]:
-    """(chain, path) for every file registered in ``reports/sources.json`` that exists locally."""
+    """(chain, path) for every file registered in ``reports/sources.json``."""
     files: list[tuple[str, Path]] = []
     for entry in sources.get("manual", {}).get("files", []):
         files.append((entry["chain"], root / entry["file"]))
@@ -219,7 +224,8 @@ def build(parsed: list[ParsedFile], price_per_1k: float) -> ProfileResult:
     }
     basis_counter: Counter = Counter()
     for code, names in zip(products["code"].to_list(), products["names"].to_list(), strict=True):
-        extra["kind"].append(classify_gtin(code))
+        kind = classify_gtin(code)
+        extra["kind"].append(kind)
         extra["name"].append(names[0] if names else None)
         parsed_sizes = [(n, size_of(n)) for n in names]
         found = [s for _, s in parsed_sizes if s is not None]
@@ -246,9 +252,8 @@ def build(parsed: list[ParsedFile], price_per_1k: float) -> ProfileResult:
         extra["xcheck_status"].append(status)
         extra["xcheck_detail"].append(detail)
         extra["xcheck_by_chain"].append(json.dumps({c: list(v) for c, v in sorted(checks.items())}))
-        for s, d in checks.values():
-            if s == "agree":
-                basis_counter[d] += 1
+        if kind in SEARCHABLE_KINDS:  # the profile reports on searchable products only
+            basis_counter.update(d for s, d in checks.values() if s == "agree")
 
     products = products.with_columns(
         *(pl.Series(k, v, strict=False) for k, v in extra.items())
@@ -392,8 +397,8 @@ def _profile_dict(
         },
         "barcodes": {
             "distinct_raw_values": barcode_map.height,
-            "normalization_notes_by_distinct_value": dict(note_values.most_common()),
-            "unusable_rows_by_reason": dict(unusable_reasons.most_common()),
+            "normalization_notes_by_distinct_value": _ranked(note_values),
+            "unusable_rows_by_reason": _ranked(unusable_reasons),
         },
         "products": {
             "unique_codes": products.height,
@@ -406,7 +411,7 @@ def _profile_dict(
             "scope": "searchable products (serbian + other)",
             "parsed": parsed_sizes.height,
             "parse_rate": _rate(parsed_sizes.height, n_search),
-            "by_unit": dict(Counter(parsed_sizes["size_unit"].to_list()).most_common()),
+            "by_unit": _ranked(Counter(parsed_sizes["size_unit"].to_list())),
             "multipacks": parsed_sizes.filter(pl.col("size_count") > 1).height,
             "name_variants_disagree": searchable.filter(pl.col("size_conflict")).height,
         },
@@ -417,8 +422,8 @@ def _profile_dict(
             "disagree": xcheck["disagree"],
             "not_checkable": xcheck["not_checkable"],
             "agreement_rate_of_checkable": _rate(xcheck["agree"], checkable),
-            "not_checkable_reasons": dict(xreasons.most_common()),
-            "agreeing_basis_by_chain_check": dict(basis_counter.most_common()),
+            "not_checkable_reasons": _ranked(xreasons),
+            "agreeing_basis_by_chain_check": _ranked(basis_counter),
         },
         "serper_estimate": {
             "searchable_products": n_search,

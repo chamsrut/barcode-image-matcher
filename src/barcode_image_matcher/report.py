@@ -11,11 +11,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-BLOCKS = ("PROFILE", "RESULTS")
-
 _KIND_LABELS = {
-    "other": ("Other GS1 prefixes", "searched"),
-    "serbian": ("Serbian (GS1 prefix 860)", "searched"),
+    "other": ("Other GS1 prefixes", "to be searched"),
+    "serbian": ("Serbian (GS1 prefix 860)", "to be searched"),
     "in_store": ("In-store or variable-measure codes", "skipped, no paid calls"),
     "invalid": ("Invalid check digit", "skipped, no paid calls"),
 }
@@ -101,7 +99,7 @@ def render_profile(profile: dict[str, Any]) -> str:
     bases = ", ".join(f"{_n(n)} {b}" for b, n in xcheck["agreeing_basis_by_chain_check"].items())
     lines += [
         "",
-        f"- {_n(products['in_more_than_one_chain'])} products are sold by both chains; "
+        f"- {_n(products['in_more_than_one_chain'])} products are sold by more than one chain; "
         f"{_n(products['without_brand'])} have no brand in any list (empty or a placeholder).",
         f"- {_n(unusable_total)} of {_n(rows['current_rows'])} current rows "
         f"({_pct(unusable_total / rows['current_rows'] if rows['current_rows'] else None)}) "

@@ -76,7 +76,7 @@ Verified on three Mega Maxi hypermarkets, files dated 20261212.
 - 10 upper-case columns without diacritics: `NAZIV PROIZVODA`, `ROBNA MARKA`, `BARKOD PROIZVODA`, `JEDINICA MERE`, `PRODAJNA CENA` (= `Redovna cena`), `CENA PO JEDINICI MERE`, `SNIZENA CENA`, `DATUM POCETKA PROMOCIJE` / `DATUM KRAJA PROMOCIJE` (= sale start/end), `VRSTA CENOVNIKA` (space, not underscore; only `VAŽEĆI_CENOVNIK`). Missing: `KATEGORIJA`, `NAZIV KATEGORIJE`, `Naziv trgovca - formata`, `Datum cenovnika`, `Stopa PDV`.
 - `JEDINICA MERE` holds the **pack quantity in the reference unit**, not a unit: `.6` (no leading zero) means 0.6 kg. The unit is the unit-price suffix: `1333.32 rsd/kg` (`kg`, `lit`, `kom`, `rln`). So Maxi does carry a pack-size column.
 - Prices with decimal point and a ` rsd` suffix; a handful of rows have no price (` rsd`). Promotion dates `DD-MON-YY` with English month abbreviations (`28-OCT-26`).
-- Barcodes are plain digits of mixed length: 13; 12 (UPC-A); 11 (UPC-A that lost its leading zero); 8 (EAN-8); 7 (store-internal, prefixes 23, 27, 28); 14 (GTIN-14 with indicator 9 = variable measure, 1 = case, or a leading 0). No duplicate barcodes within a file.
+- Barcodes are plain digits of mixed length: 13; 12 (UPC-A); 11 (UPC-A that lost its leading zero); 8 (EAN-8); 7 (store-internal, prefixes 23, 27, 28); 14 (GTIN-14 with indicator 9 = variable measure, 1 or 8 = case or other packaging level, or a leading 0). No duplicate barcodes within a file.
 - Brand is empty on about a fifth of the rows; `Maxi` is the private label.
 
 ### Common to both
@@ -115,12 +115,14 @@ Confirm field names against a real cached response before relying on them.
 
 ## Layout
 
+Modules marked `*` are planned and don't exist yet.
+
 ```
 src/barcode_image_matcher/
-  cli.py  config.py  cache.py  gtin.py  sizes.py  scoring.py  images.py
+  cli.py  config.py  cache.py  gtin.py  sizes.py  scoring.py*  images.py*
   pricelists.py (read any price-list layout)  profiling.py (bim profile)
-  labeling.py  metrics.py  report.py
-  sources/  datagov.py  manual.py (--from-dir)  off.py  serper.py
+  labeling.py*  metrics.py*  report.py
+  sources/  datagov.py  manual.py (--from-dir)  off.py*  serper.py*
 tests/
 reports/   committed: small aggregated JSON/CSV only
 data/      ignored: manual/  raw/  interim/  out/  images/  cache.sqlite

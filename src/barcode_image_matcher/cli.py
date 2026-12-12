@@ -21,16 +21,18 @@ def main() -> None:
 def _human_size(n: int | None) -> str:
     if n is None:
         return "?"
-    size = float(n)
-    for unit in ("B", "KB", "MB", "GB"):
-        if size < 1024 or unit == "GB":
-            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
+    if n < 1024:
+        return f"{n} B"
+    size = n / 1024
+    for unit in ("KB", "MB"):
+        if size < 1024:
+            return f"{size:.1f} {unit}"
         size /= 1024
-    return f"{n} B"
+    return f"{size:.1f} GB"
 
 
 def _print_table(rows: list[dict[str, str]], columns: list[str]) -> None:
-    widths = {c: max(len(c), *(len(r.get(c, "")) for r in rows)) for c in columns}
+    widths = {c: max([len(c), *(len(r.get(c, "")) for r in rows)]) for c in columns}
     typer.echo("  ".join(c.ljust(widths[c]) for c in columns))
     typer.echo("  ".join("-" * widths[c] for c in columns))
     for r in rows:
@@ -43,14 +45,16 @@ def fetch(
         Path | None,
         typer.Option(help="Register price lists downloaded by hand: one subfolder per chain."),
     ] = None,
-    dry_run: Annotated[bool, typer.Option(help="List the files only; download nothing.")] = False,
+    dry_run: Annotated[
+        bool, typer.Option(help="List the files only; download nothing, write no sources.json.")
+    ] = False,
     limit: Annotated[int | None, typer.Option(help="Handle at most N files.")] = None,
     refresh: Annotated[bool, typer.Option(help="Ignore the cached portal listing.")] = False,
 ) -> None:
     """Find retailer price lists and download them (data.gov.rs API, or a local folder)."""
     settings = load_settings()
     if from_dir is not None:
-        _fetch_from_dir(from_dir, settings, limit)
+        _fetch_from_dir(from_dir, settings, dry_run=dry_run, limit=limit)
     else:
         _fetch_from_portal(settings, dry_run=dry_run, limit=limit, refresh=refresh)
 
@@ -119,12 +123,16 @@ def _fetch_from_portal(settings, dry_run: bool, limit: int | None, refresh: bool
         typer.echo(f"Sources written to {paths.sources_json.relative_to(paths.root)}")
 
 
-def _fetch_from_dir(root: Path, settings, limit: int | None) -> None:
+def _fetch_from_dir(root: Path, settings, dry_run: bool, limit: int | None) -> None:
     from barcode_image_matcher.sources import manual, write_sources
 
     paths = settings.paths
     if not root.is_dir():
         typer.echo(f"{root} is not a directory.", err=True)
+        raise typer.Exit(2)
+    if not root.resolve().is_relative_to(paths.root):
+        # sources.json stores paths relative to the project, so the files must live inside it.
+        typer.echo(f"{root} is outside the project; put the files under data/.", err=True)
         raise typer.Exit(2)
     files = manual.register(root, paths.root, limit=limit)
     if not files:
@@ -167,6 +175,9 @@ def _fetch_from_dir(root: Path, settings, limit: int | None) -> None:
         typer.echo(f"   counts: {counts}")
         if not f.parsed.rejected.is_empty():
             typer.echo(f"   rejected rows: {f.parsed.rejected.height}")
+    if dry_run or limit is not None:
+        typer.echo("\nDry run or --limit: reports/sources.json left unchanged.")
+        return
     write_sources(paths.sources_json, "manual", manual.sources_section(root, paths.root, files))
     typer.echo(f"\nSources written to {paths.sources_json.relative_to(paths.root)}")
 

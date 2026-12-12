@@ -1,7 +1,10 @@
 """bim profile: cross-check rules and an end-to-end run on small synthetic files."""
 
+from collections import Counter
+
 import pytest
 
+from barcode_image_matcher import profiling
 from barcode_image_matcher.pricelists import read_price_list
 from barcode_image_matcher.profiling import build, cross_check
 from barcode_image_matcher.sizes import PackSize
@@ -47,7 +50,7 @@ Datum kraja sniženja;Stopa PDV
 101;Ananas, komad 1Stk.;Brend;'0000000000000;kom.;11-12-2026;339,99;339,99;;;;10
 ====== FILIJALA: 102  Grad B - Ulica 2 , Ulica 2 , Grad B ======;;;';;;;;;;;
 102;Kafa mlevena MK3 200g;Brend;'8600001234569;kg;11-12-2026;299,99;1499,95;;;;20
-102;Svinjski vrat MK5 ca. 1 kg;Brend;'2782903000000;kom.;11-12-2026;899,99;899,99;;;;10
+102;Svinjski vrat MK5 ca. 1 kg;Brend;'2782903000000;kg;11-12-2026;899,99;899,99;;;;10
 """
 
 MAXI = """﻿NAZIV PROIZVODA;ROBNA MARKA;BARKOD PROIZVODA;JEDINICA MERE;PRODAJNA CENA;\
@@ -104,6 +107,17 @@ def test_build_end_to_end(parsed):
     assert coverage["lidl"]["stores"] == 2
     assert coverage["maxi"]["stores"] == 1
     assert coverage["maxi"]["price_list_dates"] == ["2026-12-12"]
+    # The in-store product agrees too (1 kg at 899,99 per kg) but is out of scope.
+    assert products["2782903000000"]["xcheck_status"] == "agree"
+    assert p["price_cross_check"]["agreeing_basis_by_chain_check"] == {
+        "per kg/l": 2,
+        "pack quantity": 1,
+    }
     assert p["serper_estimate"]["searchable_products"] == 3
     assert p["serper_estimate"]["max_calls"] == 6
     assert p["serper_estimate"]["max_cost_usd"] == pytest.approx(0.006)
+
+
+def test_ranked_breaks_ties_by_name():
+    counts = Counter({"b": 1, "c": 2, "a": 1})
+    assert list(profiling._ranked(counts).items()) == [("c", 2), ("a", 1), ("b", 1)]

@@ -3,7 +3,8 @@
 Every response from an external API is stored under (provider, key), where the key is a hash
 of the normalized request (method, URL with sorted query parameters, JSON body). A cache hit
 never touches the network. Entries can be given a maximum age by the caller: portal listings
-expire so reruns can see new files; Serper and Open Food Facts entries never do.
+expire so reruns can see new files. (Serper and Open Food Facts, when they are added, should be
+cached without a maximum age.)
 
 Large file downloads are not copied into SQLite: the files live under ``data/`` and only their
 metadata (URL, sha256, size, validators) is kept in the ``downloads`` table.

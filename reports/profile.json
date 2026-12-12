@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T15:02:33+00:00",
+  "generated_at": "2026-12-12T15:21:44+00:00",
   "scope": "Price lists downloaded by hand from the chains' own websites (data.gov.rs refused the author's network). A sample of chains and stores, not the national dataset.",
   "coverage": [
     {
@@ -115,8 +115,8 @@
       "upca_11_padded": 108,
       "gtin14_indicator_9": 4,
       "gtin14_indicator_1": 3,
-      "gtin14_indicator_8": 1,
       "all_zeros": 1,
+      "gtin14_indicator_8": 1,
       "gtin14_zero_trimmed": 1
     },
     "unusable_rows_by_reason": {
@@ -165,8 +165,8 @@
       "unsupported reference unit": 25
     },
     "agreeing_basis_by_chain_check": {
-      "pack quantity": 9264,
-      "per kg/l": 2174,
+      "pack quantity": 9246,
+      "per kg/l": 2170,
       "per 100 g/ml": 191,
       "per piece": 160
     }

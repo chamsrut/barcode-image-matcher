@@ -51,10 +51,8 @@ def find_files(root: Path) -> list[tuple[str, Path]]:
 
 
 def _display(path: Path, project_root: Path) -> str:
-    try:
-        return path.resolve().relative_to(project_root.resolve()).as_posix()
-    except ValueError:
-        return path.as_posix()
+    """Path relative to the project root (files outside it are refused by the CLI)."""
+    return path.resolve().relative_to(project_root.resolve()).as_posix()
 
 
 def register(root: Path, project_root: Path, limit: int | None = None) -> list[RegisteredFile]:

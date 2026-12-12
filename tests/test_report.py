@@ -85,7 +85,8 @@ def test_render_profile_uses_the_json_numbers():
         "not the national dataset",
         "| Lidl | 91 | 2026-12-11 | 289,198 | 3,066 | [lidl.rs](https://www.lidl.rs) |",
         "| Maxi | 3 | 2026-12-12 | 47,302 | 16,577 |",
-        "| Serbian (GS1 prefix 860) | 6,877 | searched |",
+        "| Serbian (GS1 prefix 860) | 6,877 | to be searched |",
+        "434 products are sold by more than one chain",
         "| Invalid check digit | 0 |",
         "10,964 of 336,500 current rows (3.3%)",
         "10,192 all-zero placeholders, 748 store codes with 7 digits",
@@ -121,7 +122,7 @@ def test_every_number_in_the_block_traces_back_to_the_json():
         assert number in source_numbers or number in derived, number
 
 
-def test_replace_block_is_idempotent_and_keeps_the_rest(tmp_path):
+def test_replace_block_is_idempotent_and_keeps_the_rest():
     text = report.replace_block(README, "PROFILE", "new profile")
     assert "<!-- PROFILE:START -->\nnew profile\n<!-- PROFILE:END -->" in text
     assert text.startswith("# Title\n\nIntro with no numbers.")

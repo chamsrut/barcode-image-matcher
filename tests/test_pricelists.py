@@ -1,7 +1,7 @@
 """Price-list reader: format detection and mapping to the standard columns.
 
-The fixtures are small synthetic files that copy the layout of each real source (product
-names and prices are made up).
+The fixtures are small files in the layout of each real source; some rows are taken from
+the real price lists, others are made up.
 """
 
 import datetime as dt
@@ -11,6 +11,7 @@ import pytest
 from barcode_image_matcher.pricelists import (
     STANDARD_COLUMNS,
     header_key,
+    is_brand_placeholder,
     read_price_list,
     store_from_filename,
 )
@@ -204,3 +205,11 @@ def test_manual_register_records_chain_sha_and_source(tmp_path, lidl_file, maxi_
     assert maxi["price_list_dates"] == ["2026-12-12"]
     assert maxi["price_list_date_source"] == "file name"
     assert "not the national dataset" in section["origin"]
+
+
+@pytest.mark.parametrize(
+    ("brand", "placeholder"),
+    [("Brend", True), ("RM NIJE DEFINISANA", True), ("-", True), ("N/A", True), ("Milka", False)],
+)
+def test_is_brand_placeholder(brand, placeholder):
+    assert is_brand_placeholder(brand) is placeholder
