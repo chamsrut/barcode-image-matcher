@@ -1,10 +1,10 @@
-"""SQLite cache for external HTTP responses, plus a small retrying, cache-first GET client.
+"""SQLite cache for external HTTP responses, plus retrying, cache-first clients.
 
 Every response from an external API is stored under (provider, key), where the key is a hash
 of the normalized request (method, URL with sorted query parameters, JSON body). A cache hit
 never touches the network. Entries can be given a maximum age by the caller: portal listings
-expire so reruns can see new files. (Serper and Open Food Facts, when they are added, should be
-cached without a maximum age.)
+expire so reruns can see new files, while Serper and Open Food Facts answers never expire.
+Request headers, where API keys go, are neither part of the key nor stored.
 
 Large file downloads are not copied into SQLite: the files live under ``data/`` and only their
 metadata (URL, sha256, size, validators) is kept in the ``downloads`` table.
@@ -15,7 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -145,6 +145,17 @@ class HttpCache:
         )
         self._db.commit()
 
+    def lookup(
+        self,
+        provider: str,
+        method: str,
+        url: str,
+        params: dict[str, Any] | None = None,
+        body: Any = None,
+    ) -> CachedResponse | None:
+        """The cached response to a request, if any; never touches the network."""
+        return self.get(provider, request_key(normalize_request(method, url, params, body)))
+
     def get_download(self, url: str) -> dict[str, Any] | None:
         row = self._db.execute(
             "SELECT path, sha256, size, meta, fetched_at FROM downloads WHERE url=?", (url,)
@@ -186,8 +197,23 @@ def retrying(attempts: int = 4, wait: Callable | None = None) -> Callable:
     )
 
 
+class NotJsonResponse(httpx.HTTPError):
+    """A response with a status worth caching whose body isn't JSON; it is never cached."""
+
+
+def _json_body(response: httpx.Response, url: str) -> Any:
+    """The parsed body; one that isn't JSON (a captive portal's page, say) raises."""
+    try:
+        return json.loads(response.content)
+    except ValueError as exc:
+        raise NotJsonResponse(f"HTTP {response.status_code} from {url} is not JSON") from exc
+
+
 class CachedClient:
-    """Cache-first JSON GETs for one provider, with retries on transient failures."""
+    """Cache-first JSON GETs for one provider, with retries on transient failures.
+
+    A body that isn't JSON raises ``NotJsonResponse`` and is not stored.
+    """
 
     def __init__(
         self,
@@ -219,6 +245,75 @@ class CachedClient:
             return response
 
         response = _fetch()
+        data = _json_body(response, request["url"])
         headers = {k: response.headers[k] for k in _KEPT_HEADERS if k in response.headers}
         self.cache.put(self.provider, key, request, response.status_code, headers, response.content)
-        return response.json()
+        return data
+
+
+class AsyncCachedClient:
+    """Cache-first requests for one provider on an ``httpx.AsyncClient``, with retries.
+
+    ``before_network`` is awaited before every attempt that would reach the network, retries
+    included: Serper enforces its call cap there, Open Food Facts paces its requests. Responses
+    with a status in ``cache_statuses`` are stored without a maximum age (Open Food Facts keeps
+    its 404 "product not found" too) if their body is JSON; one that isn't, like a captive
+    portal's login page, raises ``NotJsonResponse`` and is not stored. Any other status raises
+    ``httpx.HTTPStatusError``.
+    """
+
+    def __init__(
+        self,
+        provider: str,
+        client: httpx.AsyncClient,
+        cache: HttpCache,
+        *,
+        cache_statuses: tuple[int, ...] = (200,),
+        retry_policy: Callable | None = None,
+        before_network: Callable[[], Awaitable[None]] | None = None,
+    ):
+        self.provider = provider
+        self.client = client
+        self.cache = cache
+        self.cache_statuses = cache_statuses
+        self.network_calls = 0
+        self.cache_hits = 0
+        self._retry = retry_policy or retrying()
+        self._before_network = before_network
+
+    async def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        body: Any = None,
+        headers: dict[str, str] | None = None,
+    ) -> CachedResponse:
+        request = normalize_request(method, url, params, body)
+        key = request_key(request)
+        cached = self.cache.get(self.provider, key)
+        if cached is not None:
+            self.cache_hits += 1
+            return cached
+
+        @self._retry
+        async def _fetch() -> httpx.Response:
+            if self._before_network is not None:
+                await self._before_network()
+            self.network_calls += 1
+            response = await self.client.request(method, request["url"], json=body, headers=headers)
+            if response.status_code not in self.cache_statuses:
+                response.raise_for_status()
+                raise httpx.HTTPStatusError(
+                    f"Unexpected HTTP {response.status_code} for {request['url']}",
+                    request=response.request,
+                    response=response,
+                )
+            _json_body(response, request["url"])  # raises if the body isn't JSON
+            return response
+
+        response = await _fetch()
+        kept = {k: response.headers[k] for k in _KEPT_HEADERS if k in response.headers}
+        self.cache.put(self.provider, key, request, response.status_code, kept, response.content)
+        return CachedResponse(response.status_code, kept, response.content, _now())

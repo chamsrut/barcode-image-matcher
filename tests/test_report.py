@@ -157,3 +157,75 @@ def test_run_without_profile_says_not_measured(tmp_path):
     (tmp_path / "reports").mkdir()
     report.run(readme, tmp_path / "reports")
     assert "_Dataset profile: not measured yet._" in readme.read_text(encoding="utf-8")
+
+
+RETRIEVAL = {
+    "generated_at": "2026-12-12T17:58:15+00:00",
+    "sample_file": "reports/sample.csv",
+    "products": 150,
+    "status": {"done": 148, "failed": 1, "not_started": 1},
+    "search_stopped_at": {"off": 14, "serper_barcode": 67, "serper_text": 67},
+    "clear_match": 111,
+    "no_candidates": 2,
+    "open_food_facts": {"found": 62, "with_image": 49},
+    "serper_queries": {"barcode": 134, "text": 67, "per_finished_product": 1.36},
+    "serper_cost": {"price_per_1k_calls": 1.0, "estimated": 0.201},
+    "last_run": {"products_searched": 3, "serper_calls": 4, "off_requests": 5, "cache_hits": 7},
+}
+
+
+def test_render_retrieval_uses_the_json_numbers():
+    block = report.render_retrieval(RETRIEVAL)
+    for expected in [
+        "from `reports/retrieval.json` (retrieval run 2026-12-12)",
+        "150 products in `reports/sample.csv`",
+        "(a sample of chains and stores, not the national dataset)",
+        "Hard cases are over-represented",
+        "148 of 150 products (1 failed, 1 not started)",
+        "14 at Open Food Facts, 67 at image search by barcode, 67 at image search by brand",
+        "111 of 148 (75.0%)",
+        "2 got no candidates at all",
+        "not a checked match",
+        "Open Food Facts knew 62 of the 148 barcodes; 49 had an image",
+        "201 Serper calls (134 by barcode, 67 by brand + name + size), 1.36 per product",
+        "$0.20 at $1.00 per 1,000",
+    ]:
+        assert expected in block, expected
+
+
+def test_every_number_in_the_retrieval_block_traces_back_to_the_json():
+    block = report.render_retrieval(RETRIEVAL)
+    source = set(re.findall(r"\d+", json.dumps(RETRIEVAL)))
+    # Derived by report.py: 75.0%, 201 calls in total, $0.20, $1.00 and "per 1,000".
+    derived = {"75", "0", "201", "20", "1", "00", "1000"}
+    for number in re.findall(r"\d+", block.replace(",", "")):
+        assert number in source or number in derived, number
+
+
+def test_render_retrieval_with_nothing_finished_says_n_a():
+    nothing = RETRIEVAL | {
+        "status": {"done": 0, "failed": 3, "not_started": 147},
+        "clear_match": 0,
+        "serper_queries": {"barcode": 0, "text": 0, "per_finished_product": None},
+    }
+    block = report.render_retrieval(nothing)
+    assert "None" not in block
+    assert "n/a per product" in block
+
+
+def test_run_adds_retrieval_figures_and_keeps_the_evaluation_not_measured(tmp_path):
+    readme = tmp_path / "README.md"
+    readme.write_text(README, encoding="utf-8")
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "retrieval.json").write_text(json.dumps(RETRIEVAL), encoding="utf-8")
+
+    assert report.run(readme, reports) is True
+    results = readme.read_text(encoding="utf-8").split("<!-- RESULTS:START -->")[1]
+    assert "Retrieval on the evaluation sample" in results
+    assert "_Evaluation on a hand-labelled sample: not measured yet._" in results
+    assert report.run(readme, reports) is False
+
+
+def test_the_profile_block_no_longer_calls_the_hit_rate_unmeasured():
+    assert "not measured" not in report.render_profile(PROFILE)

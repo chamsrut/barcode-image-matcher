@@ -61,6 +61,12 @@ _SINGLE = re.compile(rf"{_START}(?P<num>{_NUM})\s*(?P<unit>{_UNIT_ALT}){_END}", 
 _PER_PACK = re.compile(rf"{_START}(?P<count>\d+)\s*/\s*1(?!\d)(?![.,]\d)")
 
 
+def format_amount(amount: float) -> str:
+    """``amount`` as short as ``:g`` writes it, but never in exponent form (1.5e+06)."""
+    text = f"{amount:g}"
+    return f"{amount:f}".rstrip("0").rstrip(".") if "e" in text else text
+
+
 @dataclass(frozen=True)
 class PackSize:
     count: int
@@ -70,6 +76,10 @@ class PackSize:
     @property
     def total(self) -> float:
         return self.count * self.amount
+
+    def __str__(self) -> str:
+        amount = f"{format_amount(self.amount)} {self.unit}"
+        return f"{self.count}x{amount}" if self.count > 1 else amount
 
 
 @dataclass(frozen=True)
@@ -156,3 +166,13 @@ def parse_size(name: str, unit_hint: str | None = None) -> PackSize | None:
         ):
             return t.size
     return chosen.size
+
+
+def remove_sizes(name: str) -> str:
+    """The name without the size tokens ``parse_size`` sees, with whitespace collapsed."""
+    parts, last = [], 0
+    for token in _tokens(name):
+        parts.append(name[last : token.start])
+        last = token.end
+    parts.append(name[last:])
+    return " ".join("".join(parts).split())

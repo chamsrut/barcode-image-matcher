@@ -3,14 +3,23 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import httpx
 import typer
 
 from barcode_image_matcher.config import USER_AGENT, load_settings
 
-app = typer.Typer(no_args_is_help=True, add_completion=False, help="barcode-image-matcher stages")
+if TYPE_CHECKING:
+    from barcode_image_matcher.retrieval import Plan
+
+# No local variables in tracebacks: they could show the API key.
+app = typer.Typer(
+    no_args_is_help=True,
+    add_completion=False,
+    pretty_exceptions_show_locals=False,
+    help="barcode-image-matcher stages",
+)
 
 
 @app.callback()
@@ -228,6 +237,105 @@ def profile() -> None:
         f"Wrote {settings.paths.interim.relative_to(settings.paths.root)}/products.parquet, "
         "rejected_rows.parquet and reports/profile.json"
     )
+
+
+@app.command()
+def sample() -> None:
+    """Draw the evaluation sample (fixed seed): reports/sample.csv and reports/sample.json."""
+    from barcode_image_matcher import sampling
+
+    settings = load_settings()
+    try:
+        result = sampling.run(settings)
+    except FileNotFoundError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    frame, pools, drawn = result.meta["frame"], result.meta["pools"], result.meta["sample"]
+    typer.echo(
+        f"Frame: {frame['in_scope']:,} in-scope products of {frame['searchable']:,} searchable"
+    )
+    groups = (("in scope", frame["by_category"]), ("left out", frame["excluded_by_category"]))
+    for name, counts in groups:
+        typer.echo(f"  {name}: " + ", ".join(f"{c} {n:,}" for c, n in counts.items()))
+    typer.echo(f"  left out, category unknown: {frame['unknown_category']:,}")
+    typer.echo(
+        f"Hard-case pools: {pools['size_variant_products']:,} size variants in "
+        f"{pools['size_variant_groups']:,} brand + name groups, {pools['multipacks']:,} multipacks"
+    )
+    strata = ", ".join(f"{s} {n}" for s, n in drawn["by_stratum"].items())
+    typer.echo(
+        f"Sample: {drawn['total']} products ({strata}); "
+        f"{drawn['hard_cases_any_stratum']} are size variants or multipacks"
+    )
+    typer.echo(f"Seed {result.meta['seed']}. Wrote reports/sample.csv and reports/sample.json")
+
+
+@app.command()
+def retrieve(
+    sample: Annotated[Path, typer.Option(help="Sample CSV written by `bim sample`.")],
+    limit: Annotated[
+        int | None, typer.Option(min=1, help="Search at most N unfinished products.")
+    ] = None,
+    dry_run: Annotated[
+        bool, typer.Option(help="Print the planned Serper calls and cost; no network.")
+    ] = False,
+    redo: Annotated[
+        bool, typer.Option(help="Search finished products again (cached answers are free).")
+    ] = False,
+) -> None:
+    """Collect image candidates: Open Food Facts, then Serper by barcode, then by name."""
+    from barcode_image_matcher import retrieval
+
+    settings = load_settings()
+    if not sample.is_file():
+        typer.echo(f"{sample} not found; run `bim sample`.", err=True)
+        raise typer.Exit(1)
+    if dry_run:
+        _print_plan(retrieval.plan_run(settings, sample, limit=limit, redo=redo), sample)
+        return
+    result = retrieval.run(settings, sample, limit=limit, redo=redo, echo=typer.echo)
+    typer.echo(
+        f"Searched {result.finished + result.failed} of {result.todo} products "
+        f"({result.finished} finished, {result.failed} failed). This run: "
+        f"{result.serper_calls} Serper calls (cap {settings.serper_max_calls}), "
+        f"{result.off_requests} Open Food Facts requests, {result.cache_hits} cache hits. "
+        "Wrote reports/retrieval.json"
+    )
+    if result.stop_reason:
+        typer.echo(
+            f"Stopped at product {result.stopped_at_index} of {result.todo} "
+            f"({result.stopped_at_code}): {result.stop_reason}. Finished products are saved; "
+            "rerun to continue (cached answers are free)."
+        )
+        if result.stop_kind == "error":
+            raise typer.Exit(1)
+
+
+def _print_plan(plan: Plan, sample: Path) -> None:
+    typer.echo("Dry run: reads the cache only, no network requests.")
+    typer.echo(f"{sample}: {plan.products} products, {plan.done} finished, {plan.todo} to search.")
+    typer.echo(f"Open Food Facts (free): {plan.off_requests} requests not in the cache yet.")
+    typer.echo(
+        f"Serper, worst case (no early stop): {plan.serper_calls} calls = "
+        f"{plan.serper_barcode_calls} by barcode + {plan.serper_text_calls} by brand + name + "
+        f"size. {plan.serper_cached} answers come from the cache, which already ends the search "
+        f"for {plan.settled_by_cache} products; every clear match found during the run saves calls."
+    )
+    typer.echo(
+        f"Estimated cost: {plan.serper_calls} calls x {plan.price_per_1k:.2f} per 1,000 calls "
+        f"(SERPER_PRICE_PER_1K) = {plan.cost:.2f}"
+    )
+    if plan.fits_under_cap == plan.todo:
+        typer.echo(f"Cap SERPER_MAX_CALLS = {plan.max_calls}: the worst case fits.")
+    else:
+        typer.echo(
+            f"Cap SERPER_MAX_CALLS = {plan.max_calls}: in the worst case the run stops after "
+            f"{plan.fits_under_cap} of {plan.todo} products."
+        )
+    if plan.examples:
+        typer.echo("Text queries of the first products (sent only without an earlier clear match):")
+        for code, query in plan.examples:
+            typer.echo(f"  {code}  {query}")
 
 
 @app.command()

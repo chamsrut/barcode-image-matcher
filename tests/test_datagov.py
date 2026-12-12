@@ -5,7 +5,7 @@ import pytest
 import respx
 from tenacity import wait_none
 
-from barcode_image_matcher.cache import CachedClient, HttpCache, retrying
+from barcode_image_matcher.cache import CachedClient, HttpCache, NotJsonResponse, retrying
 from barcode_image_matcher.sources import datagov
 
 SEARCH = "https://data.gov.rs/api/1/datasets/"
@@ -88,6 +88,17 @@ def test_discover_reports_portal_refusal_without_retrying(cache, client):
     with pytest.raises(datagov.PortalRefused, match="403"):
         datagov.discover(api)
     assert route.call_count == 1
+
+
+@respx.mock
+def test_a_listing_that_is_not_json_is_not_cached(cache, client):
+    # A captive portal or a proxy's error page can come back as HTTP 200.
+    route = respx.get(SEARCH).mock(return_value=httpx.Response(200, text="<html>Log in</html>"))
+    api = CachedClient("datagov", client, cache, retry_policy=NO_WAIT)
+    for _ in range(2):
+        with pytest.raises(NotJsonResponse):
+            api.get_json(SEARCH)
+    assert route.call_count == 2  # nothing was cached, so the second call asked again
 
 
 @respx.mock

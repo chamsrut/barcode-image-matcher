@@ -281,6 +281,15 @@ def parse_date(text: str, report: FileReport, kind: str) -> date | None:
     return None
 
 
+# Lidl's names carry internal tokens such as MK30, SK2 or MK14,7 (meaning unknown).
+_INTERNAL_CODE = re.compile(r"\b[MS]K\d+(?:[.,]\d+)?\b")
+
+
+def strip_internal_codes(name: str) -> str:
+    """The name without Lidl's internal tokens (``MK30``, ``SK2``, ``MK14,7``), spaces collapsed."""
+    return " ".join(_INTERNAL_CODE.sub(" ", name).split())
+
+
 def is_brand_placeholder(brand: str) -> bool:
     """True for filler brands such as "Brend", "RM NIJE DEFINISANA", "N/A" or "-"."""
     key = header_key(brand)

@@ -1,0 +1,151 @@
+code,stratum,category,category_cue,size_variant,multipack,brand,name,size,variant_sizes,chains,names,brands
+8600102164734,hard_size_variant,drinks,nektar,true,false,Family,Nektar jabuka Family Nectar 1l,1000 ml,200 ml | 1000 ml,maxi,Nektar jabuka Family Nectar 1l,Family
+8600060111276,random,baby,baby,false,false,Nevena,Baby sapun Nevena plavi 78gr,78 g,"",maxi,Baby sapun Nevena plavi 78gr,Nevena
+20966614,random,groceries,ratluk,false,false,Mister Choc,Ratluk sa ukusom vanile MK18 500g,500 g,"",lidl,Ratluk sa ukusom vanile MK18 500g,Mister Choc
+4335619188204,random,groceries,sir,true,false,Pilos,Adriatikos beli sir (OM 500g)/MK6 550g,550 g,275 g | 550 g,lidl,Adriatikos beli sir (OM 500g)/MK6 550g,Pilos
+4056489734482,random,groceries,"weight or volume, no other cue",false,false,Pikok,Bekon narezak MK14 250g,250 g,"",lidl,Bekon narezak MK14 250g,Pikok
+8606028304773,random,groceries,hleb,false,false,Maxi pekara,Bakin domaci hleb 220g,220 g,"",maxi,Bakin domaci hleb 220g,Maxi pekara
+8606107773407,random,groceries,hleb,false,false,Vega,Gotova smesa za hrono hleb Vega 500g,500 g,"",maxi,Gotova smesa za hrono hleb Vega 500g,Vega
+5900951301834,hard_multipack,pet,brand Whiskas,false,true,Whiskas,Kesice riba Whiskas 4x85g,4x85 g,"",maxi,Kesice riba Whiskas 4x85g,Whiskas
+8606015853482,hard_size_variant,groceries,"weight or volume, no other cue",true,false,Fun&Fit,Corn flakes Fun&Fit 500g,500 g,250 g | 500 g,maxi,Corn flakes Fun&Fit 500g,Fun&Fit
+8720182903891,hard_multipack,household,brand Domestos,false,true,Domestos,WC osvezivac Domestos Limun 2X50g,2x50 g,"",maxi,WC osvezivac Domestos Limun 2X50g,Domestos
+4335619416741,random,pet,za mac,true,false,Mila's World,Suva hrana za mačke (Better) SK1 2kg,2000 g,1000 g | 2000 g,lidl,Suva hrana za mačke (Better) SK1 2kg,Mila's World
+8006530154710,random,personal_care,pena za,false,false,"",Pena za brijanje Soothing Gilette 250ml,250 ml,"",maxi,Pena za brijanje Soothing Gilette 250ml,""
+8607000198304,random,groceries,ulje,false,false,OLGA,Devicansko bundevino ulje OLGA 250ml,250 ml,"",maxi,Devicansko bundevino ulje OLGA 250ml,OLGA
+8000500166697,random,groceries,bombon,true,false,Tic Tac,Bombone Tic Tac Mint 54g,54 g,18 g | 54 g,maxi,Bombone Tic Tac Mint 54g,Tic Tac
+4335619187481,hard_size_variant,groceries,cips,true,false,Snack Day,Čips slani MK16 150g,150 g,40 g | 150 g | 250 g,lidl,Čips slani MK16 150g,Snack Day
+8076802085738,random,groceries,makaron,false,false,Barilla,Makarona Pene rigate Barilla 500g,500 g,"",maxi,Makarona Pene rigate Barilla 500g,Barilla
+20162191,random,groceries,testenin,false,false,Kania,Gotovo jelo sa testeninom SK3 175g,175 g,"",lidl,Gotovo jelo sa testeninom SK3 175g,Kania
+3858890477313,hard_size_variant,groceries,granol,true,false,Boom Box,Ovs.granola sum.voc.kok.bad.Boom Box300g,300 g,60 g | 300 g,maxi,Ovs.granola sum.voc.kok.bad.Boom Box300g,Boom Box
+4610028072970,random,groceries,biskvit,false,false,"",Biskvit Makaruns borovnica Le Tarti 60g,60 g,"",maxi,Biskvit Makaruns borovnica Le Tarti 60g,""
+8600197453423,hard_size_variant,personal_care,sapun,true,false,Maxi,Sapun tecni Maxi Neutral 1000ml,1000 ml,1000 ml | 5000 ml,maxi,Sapun tecni Maxi Neutral 1000ml,Maxi
+3856027800263,hard_size_variant,groceries,ovsen,true,false,Boom Box,Ovsena kasa cokolada Boom Box 60g,60 g,60 g | 90 g,maxi,Ovsena kasa cokolada Boom Box 60g,Boom Box
+8606112745147,random,groceries,bombon,false,false,"","Bombona mint Erium 19,2g",19.2 g,"",maxi,"Bombona mint Erium 19,2g",""
+5998706935014,random,groceries,kifl,false,false,"",Kifla sa sirom MK60 95g,95 g,"",lidl,Kifla sa sirom MK60 95g,""
+8600197192599,random,groceries,"weight or volume, no other cue",false,false,Maxi,Mirodjija mlevena Maxi 11g,11 g,"",maxi,Mirodjija mlevena Maxi 11g,Maxi
+20649548,random,household,brand Purio,false,false,Purio,Kozm. kese za sm. sa mir. ruža MK48 40kom.,40 pcs,"",lidl,Kozm. kese za sm. sa mir. ruža MK48 40kom.,Purio
+8606017779193,hard_multipack,pet,za pse,false,true,Moksi,Preliv za pse jagnjet.zele Moksi 4x100g,4x100 g,"",maxi,Preliv za pse jagnjet.zele Moksi 4x100g,Moksi
+20755270,hard_multipack,groceries,vocn,false,true,Alesto,Voćne pločice SK12 5x30g,5x30 g,"",lidl,Voćne pločice SK12 5x30g,Alesto
+8001280068058,random,personal_care,kupk,false,false,Felce Azzurra,Kupka Felce Azzurra beli mosus 650ml,650 ml,"",maxi,Kupka Felce Azzurra beli mosus 650ml,Felce Azzurra
+20250249,random,groceries,grozdj,false,false,"",Domaće grožđe belo 750g pk 750g,750 g,"",lidl,Domaće grožđe belo 750g pk 750g,""
+7613032956240,hard_multipack,pet,za mac,false,true,Gourmet,Hrana za macke Gourmet govedina 4x85g,4x85 g,"",maxi,Hrana za macke Gourmet govedina 4x85g,Gourmet
+8606017376323,hard_size_variant,groceries,cips,true,false,Chipsy,Cips jogurt i zacini Oven Chipsy 70g,70 g,70 g | 125 g,maxi,Cips jogurt i zacini Oven Chipsy 70g,Chipsy
+4335619419179,hard_multipack,pet,za pse,false,true,Max's World,Grickalice za pse u obliku štap.SK1 16x11g,16x11 g,"",lidl,Grickalice za pse u obliku štap.SK1 16x11g,Max's World
+4335619343771,hard_multipack,groceries,sladoled,true,true,Bon Gelati,Sladoled štapić jagoda krisp MK9 6x100ml,6x100 ml,6x100 ml | 6x120 ml,lidl,Sladoled štapić jagoda krisp MK9 6x100ml,Bon Gelati
+8700216776387,hard_multipack,household,det,false,true,"",Det.za sud.Fairy Lemon bundle 2x900ml,2x900 ml,"",maxi,Det.za sud.Fairy Lemon bundle 2x900ml,""
+8606105741897,random,groceries,sendvic,false,false,Maxi pakovano gotovo jelo,Vegan nuggets sendvic 250g,250 g,"",maxi,Vegan nuggets sendvic 250g,Maxi pakovano gotovo jelo
+8600105005492,random,drinks,pivo,false,false,Stella Artois,Pivo Stella Artois can 0.33l,330 ml,"",maxi,Pivo Stella Artois can 0.33l,Stella Artois
+3859889192019,random,drinks,vino,false,false,"","Vino belo Malvazija Istarska Pilato0,75l",750 ml,"",maxi,"Vino belo Malvazija Istarska Pilato0,75l",""
+8445290422149,random,groceries,kafa,false,false,Dolce Gusto,"Kafa Dolce Gusto Milano Nescafe 99,2g",99.2 g,"",maxi,"Kafa Dolce Gusto Milano Nescafe 99,2g",Dolce Gusto
+54491472,hard_size_variant,drinks,coca cola,true,false,Coca Cola,Coca Cola Regular MK12 0.5l,500 ml,330 ml | 500 ml | 1000 ml,lidl | maxi,"Coca Cola Regular MK12 0.5l | Coca-Cola 0,5l",Coca Cola
+8600105001463,random,drinks,pivo,false,false,Jelen,Jelen Svetlo pivo MK24 0.5l,500 ml,"",lidl | maxi,Jelen Svetlo pivo MK24 0.5l | Pivo svetlo Jelen limenka 0.5l,Jelen
+8600103170536,random,groceries,pilec,false,false,"",Pileća viršla MK10 1kg,1000 g,"",lidl,Pileća viršla MK10 1kg,""
+5310008005910,hard_size_variant,drinks,vino,true,false,Tikves,"Vino belo Smederevka Tikves 0,5l",500 ml,500 ml | 750 ml,maxi,"Vino belo Smederevka Tikves 0,5l",Tikves
+7891000254912,random,groceries,"weight or volume, no other cue",false,false,Classic,Nescafe Classic MK12 250g,250 g,"",lidl | maxi,Nescafe Classic MK12 250g | Kafa instant Nescafe Classic limenka250g,Classic
+8700216921107,random,household,brand Lenor,false,true,Lenor,"Omeksivac Lenor Gold Orchid 2x1,2l/118pr",2x1200 ml,"",maxi,"Omeksivac Lenor Gold Orchid 2x1,2l/118pr",Lenor
+8606108753828,random,groceries,salat,false,false,"",Salata Allegra sa cezar prelivom 210g,210 g,"",maxi,Salata Allegra sa cezar prelivom 210g,""
+3600523731862,random,personal_care,brand Loreal Excellence,false,false,Loreal Excellence,Boja za kosu Excellence 4,"","",maxi,Boja za kosu Excellence 4,Loreal Excellence
+0089686170047,random,groceries,supa,false,false,Indomie,Supa instant nudle pil.spec.Indomie75g,75 g,"",maxi,Supa instant nudle pil.spec.Indomie75g,Indomie
+8600043015546,hard_size_variant,groceries,keks,true,false,Plazma,Keks Plazma posna 150g,150 g,150 g | 300 g,maxi,Keks Plazma posna 150g,Plazma
+8606018040643,random,groceries,sendvic,false,false,Zlatiborac,Sendvic salama Zlatiborac,"","",maxi,Sendvic salama Zlatiborac,Zlatiborac
+3858890478372,hard_size_variant,groceries,ovsen,true,false,Boom Box,Ovsena Granola duble coko.Boom Box 300g,300 g,60 g | 300 g,maxi,Ovsena Granola duble coko.Boom Box 300g,Boom Box
+8590421074732,random,drinks,pivo,false,false,Bertold,"Pivo bezalkoholno Bertold 0,5l",500 ml,"",maxi,"Pivo bezalkoholno Bertold 0,5l",Bertold
+5941832000866,hard_multipack,groceries,pirin,false,true,Riso Scotti,Pirinac Thai Riso Scotti 500g 4x125g,4x125 g,"",maxi,Pirinac Thai Riso Scotti 500g 4x125g,Riso Scotti
+4335619335127,random,personal_care,brand Cien,false,false,Cien,Prirodni šampon za kosu 500ml SK1 500ml,500 ml,"",lidl,Prirodni šampon za kosu 500ml SK1 500ml,Cien
+4056489880295,random,baby,za beb,false,false,Lupilu,BIO Kašica za bebe SK1 100g,100 g,"",lidl,BIO Kašica za bebe SK1 100g,Lupilu
+8606106598025,random,drinks,vino,false,false,Budimir,Vino crvenoTriada Budimir 0.75l,750 ml,"",maxi,Vino crvenoTriada Budimir 0.75l,Budimir
+4056489346050,random,groceries,tuna,false,false,Ocean Sea,Tuna steak MK10 250g,250 g,"",lidl,Tuna steak MK10 250g,Ocean Sea
+3086123508149,random,personal_care,brijac,false,false,BIC,Brijac muski Flex5 Bic,"","",maxi,Brijac muski Flex5 Bic,BIC
+7613287002471,hard_size_variant,groceries,cappuc,true,false,Starbucks,Cappuccino Starbucks 120g,120 g,120 g | 220 ml,maxi,Cappuccino Starbucks 120g,Starbucks
+4056489270294,hard_multipack,groceries,pirin,false,true,Golden Sun,Pretkuvani pirinač MK16 4x100g,4x100 g,"",lidl,Pretkuvani pirinač MK16 4x100g,Golden Sun
+8600060111641,random,baby,baby,false,false,Nevena,Vlazne baby maram.Water 99% 72/1 Nevena,72 pcs,"",maxi,Vlazne baby maram.Water 99% 72/1 Nevena,Nevena
+4335619257528,hard_multipack,household,brand W5,false,true,W5,Tablete za maš. pranje posuđa MK4 80x12g,80x12 g,"",lidl,Tablete za maš. pranje posuđa MK4 80x12g,W5
+3500610005503,random,drinks,vino,false,false,Louis Eschenauer,Vino crv.Caber.Sauv. L. Eschenauer 0.75l,750 ml,"",maxi,Vino crv.Caber.Sauv. L. Eschenauer 0.75l,Louis Eschenauer
+8600103056250,hard_size_variant,groceries,kafa,true,false,Grand,Kafa mlevena Grand Gold 500g,500 g,100 g | 200 g | 500 g,maxi,Kafa mlevena Grand Gold 500g,Grand
+8590421038666,random,groceries,vocn,false,false,Nature's Promise,Vocni pire bio jab/slj/jag/vis.NP 90g,90 g,"",maxi,Vocni pire bio jab/slj/jag/vis.NP 90g,Nature's Promise
+4056489201847,random,groceries,paradajz,false,false,Baresa,BIO Pasirani paradajz 9 BRIX MK12 720ml,720 ml,"",lidl,BIO Pasirani paradajz 9 BRIX MK12 720ml,Baresa
+8606015858135,random,groceries,ovsen,false,false,Fun&Fit,Ovsena kasa jagoda i cia Fun&Fit 60g,60 g,"",maxi,Ovsena kasa jagoda i cia Fun&Fit 60g,Fun&Fit
+8606015713663,hard_multipack,groceries,secer,false,true,Dr Oetker,Burbon Vanila ar.secer 5+1gratis (6x10g),6x10 g,"",maxi,Burbon Vanila ar.secer 5+1gratis (6x10g),Dr Oetker
+4056489735946,hard_size_variant,groceries,pastet,true,false,Baroni,Pašteta sa šunkom MK48 130g,130 g,75 g | 130 g,lidl,Pašteta sa šunkom MK48 130g,Baroni
+5999109542069,random,household,brand Air Wick,false,false,Air Wick,Osv.vaz.Air Wick FM lavend.refill 250ml,250 ml,"",maxi,Osv.vaz.Air Wick FM lavend.refill 250ml,Air Wick
+8600101220257,random,groceries,kisel,false,false,Bio Spajz,Slano kiseli rastvor Umebosi 200ml Mitoku,200 ml,"",maxi,Slano kiseli rastvor Umebosi 200ml Mitoku,Bio Spajz
+8600197468045,random,groceries,"weight or volume, no other cue",false,false,Maxi,Cili mleveni Maxi 50g,50 g,"",maxi,Cili mleveni Maxi 50g,Maxi
+86071031,random,groceries,"weight or volume, no other cue",true,false,C,Soda bikarbona C 20g,20 g,20 g | 500 g,maxi,Soda bikarbona C 20g,C
+8601300046020,random,groceries,brasno,false,false,Danubius,Brasno ostro/fina pec.T-400 Danubius 1kg,1000 g,"",maxi,Brasno ostro/fina pec.T-400 Danubius 1kg,Danubius
+8600084051015,random,groceries,jetr,false,false,Yuhor,Jetrena pasteta Yuhor 150g,150 g,"",maxi,Jetrena pasteta Yuhor 150g,Yuhor
+8001940006314,random,household,brand Vileda,false,false,Vileda,Navlaka za dasku Viva comfort plus 76921,"","",maxi,Navlaka za dasku Viva comfort plus 76921,Vileda
+8602300227662,random,groceries,bombon,false,false,"",Bombona Ice Menthol Super Mint 100g,100 g,"",maxi,Bombona Ice Menthol Super Mint 100g,""
+9000100866149,random,groceries,"weight or volume, no other cue",false,false,Clin,Clin Lemon Trigger 500ml,500 ml,"",maxi,Clin Lemon Trigger 500ml,Clin
+4014400901191,hard_size_variant,groceries,bombon,true,false,Merci,Bombonjera Merci 250g,250 g,250 g | 400 g,maxi,Bombonjera Merci 250g,Merci
+9000101850666,hard_multipack,household,brand Bref,false,true,Bref,WC osv.Bref Blue act. Chlorin 3x50g,3x50 g,"",maxi,WC osv.Bref Blue act. Chlorin 3x50g,Bref
+8003693401897,random,personal_care,sapun,false,false,Genera,Sapun tec.Mus.Bianco dispanzer Genera 1l,1000 ml,"",maxi,Sapun tec.Mus.Bianco dispanzer Genera 1l,Genera
+20189921,random,groceries,pirin,false,false,Golden Sun,Pirinač dugog zrna MK10 1kg,1000 g,"",lidl,Pirinač dugog zrna MK10 1kg,Golden Sun
+4335619376908,hard_size_variant,groceries,sladoled,true,false,Gelatelli,Sladoled štapić Choco Crisp MK24 100ml,100 ml,100 ml | 120 ml,lidl,Sladoled štapić Choco Crisp MK24 100ml,Gelatelli
+8601500141747,random,groceries,jogurt,false,false,Balans+,"Jogurt breskva malina chia Balans+,150g",150 g,"",maxi,"Jogurt breskva malina chia Balans+,150g",Balans+
+8600074120004,random,groceries,"weight or volume, no other cue",false,false,Rubin,Spricer Rose 0.5l,500 ml,"",maxi,Spricer Rose 0.5l,Rubin
+20941581,random,drinks,viski,false,false,Ben Bracken,"Speyside Single Malt viski 3go. MK6 0,7l",700 ml,"",lidl,"Speyside Single Malt viski 3go. MK6 0,7l",Ben Bracken
+5900951319679,hard_multipack,pet,brand Pedigree,false,true,Pedigree,Vl.hrana mesani.izbor Pedigree 4x100g,4x100 g,"",maxi,Vl.hrana mesani.izbor Pedigree 4x100g,Pedigree
+4056489508250,hard_size_variant,groceries,jetr,true,false,Baroni,Jetrena pašteta MK27 75g,75 g,75 g | 130 g,lidl,Jetrena pašteta MK27 75g,Baroni
+4056489508335,hard_size_variant,drinks,sok,true,false,Solevita,Sok od narandže 100% MK12 1l,1000 ml,200 ml | 1000 ml,lidl,Sok od narandže 100% MK12 1l,Solevita
+8606102415104,random,drinks,liker,false,false,Cepelin,Liker Cepelin 0.7l,700 ml,"",maxi,Liker Cepelin 0.7l,Cepelin
+8006540818824,hard_size_variant,personal_care,brand Old Spice,true,false,Old Spice,Gel za tusiranje Captain Old Spice 1l,1000 ml,400 ml | 1000 ml,maxi,Gel za tusiranje Captain Old Spice 1l,Old Spice
+4056489509820,random,groceries,kafa,false,false,"",Domaća mlevena kafa MK 28 100g,100 g,"",lidl,Domaća mlevena kafa MK 28 100g,""
+5292874001299,random,groceries,"weight or volume, no other cue",false,false,"",Vegan Greek Style Green Vie 200g,200 g,"",maxi,Vegan Greek Style Green Vie 200g,""
+8600197392876,random,household,sr za,false,false,Maxi,Sr.za cisc.poda Planinsko jutro Maxi 1l,1000 ml,"",maxi,Sr.za cisc.poda Planinsko jutro Maxi 1l,Maxi
+3850322016428,hard_size_variant,groceries,bombon,true,false,Cedevita,Bombone pomorandza Cedevita 60g,60 g,18 g | 60 g,maxi,Bombone pomorandza Cedevita 60g,Cedevita
+8590421084717,random,groceries,sos,false,false,Excellent,Svez sos za pastu od pecuraka 130g,130 g,"",maxi,Svez sos za pastu od pecuraka 130g,Excellent
+8600197466157,random,groceries,svinj,true,false,Maxi,Domaca svinjska mast Maxi 1kg,1000 g,500 g | 1000 g,maxi,Domaca svinjska mast Maxi 1kg,Maxi
+8600197501131,hard_multipack,groceries,slad,false,true,Dream&Co,Slad.stapic pist/mal/lesn/cok D&C 8x50ml,8x50 ml,"",maxi,Slad.stapic pist/mal/lesn/cok D&C 8x50ml,Dream&Co
+8606004161512,hard_size_variant,groceries,musli,true,false,Fun&Fit,Musli Coko-cacao Fun&Fit 1kg,1000 g,250 g | 1000 g,maxi,Musli Coko-cacao Fun&Fit 1kg,Fun&Fit
+8601900608024,random,groceries,flips,false,false,Takovo,Flipsi Takovo Car na dar kakao 250g,250 g,"",maxi,Flipsi Takovo Car na dar kakao 250g,Takovo
+8606018046331,random,groceries,"weight or volume, no other cue",false,false,Zlatiborac,Zlatiborac Mortadela sa masli. MK10 125g,125 g,"",lidl | maxi,Zlatiborac Mortadela sa masli. MK10 125g | Mortadela sa maslin.Zlatiborac slajs125g,Zlatiborac
+4056489509370,hard_size_variant,groceries,jogurt,true,false,Pilos,"Jogurt 2,8% MK20 180g",180 g,180 g | 500 g | 1000 g | 1500 g,lidl,"Jogurt 2,8% MK20 180g",Pilos
+5949065035983,hard_multipack,pet,pse,false,true,Lovepet,Hrana/pse gov/pil/cur/povr/sosLBP12x100g,12x100 g,"",maxi,Hrana/pse gov/pil/cur/povr/sosLBP12x100g,Lovepet
+8000500293744,random,groceries,cokolad,false,false,Kinder,Cokoladna figura Kinder 36g,36 g,"",maxi,Cokoladna figura Kinder 36g,Kinder
+8605032911984,random,groceries,krem,true,false,Simka,Krem duo Simka 720g,720 g,375 g | 720 g,maxi,Krem duo Simka 720g,Simka
+4304493274099,random,groceries,banan,false,false,"","Banane, rinfuz 1kg",1000 g,"",lidl,"Banane, rinfuz 1kg",""
+9000101375084,hard_multipack,household,brand Bref,true,true,Bref,WC osv.Bref DeLuxe Magnolia 2x50g,2x50 g,2x50 g | 3x50 g,maxi,WC osv.Bref DeLuxe Magnolia 2x50g,Bref
+8590421073469,random,groceries,pasta,false,false,Nature's Promise,Pasta sos bosiljak NP BIO 340g,340 g,"",maxi,Pasta sos bosiljak NP BIO 340g,Nature's Promise
+8606017378419,hard_size_variant,groceries,kikiriki,true,false,Gud,Kikiriki marinirani Gud 180g,180 g,80 g | 180 g,maxi,Kikiriki marinirani Gud 180g,Gud
+4056489020912,hard_multipack,drinks,pils,true,true,Perlenbacher,"Pils 4,9% MK3 6x0,33l",6x330 ml,500 ml | 6x330 ml,lidl,"Pils 4,9% MK3 6x0,33l",Perlenbacher
+4056489997603,hard_multipack,personal_care,brand Cien,false,true,Cien,Kremasti sapun SK1 2x150g,2x150 g,"",lidl,Kremasti sapun SK1 2x150g,Cien
+8600197281217,random,groceries,grozdj,false,false,Maxi pijaca,Grozdje belo besemeno 500g,500 g,"",maxi,Grozdje belo besemeno 500g,Maxi pijaca
+5900130044804,hard_multipack,groceries,slad,false,true,"",Slad.Nuii Yuzu mult.stapic 3x90ml(210g),3x90 ml,"",maxi,Slad.Nuii Yuzu mult.stapic 3x90ml(210g),""
+5310008007259,random,drinks,vino,false,false,Tikves,Vino Chardonnay classic 0.75l,750 ml,"",maxi,Vino Chardonnay classic 0.75l,Tikves
+8600101220660,random,groceries,puter,false,false,Bio Spajz,Puter precisceni GI 270g,270 g,"",maxi,Puter precisceni GI 270g,Bio Spajz
+8600029311464,random,groceries,salam,false,false,Topola,Piknik salama Topola,"","",maxi,Piknik salama Topola,Topola
+4056489955023,random,groceries,protein,false,false,Milbona,High Protein Griz. SK1 200g,200 g,"",lidl,High Protein Griz. SK1 200g,Milbona
+4056489294610,random,groceries,stapic,false,false,Harvest Basket,"Pani. štapići od povrća, zamr. MK20 500g",500 g,"",lidl,"Pani. štapići od povrća, zamr. MK20 500g",Harvest Basket
+8600197426946,random,groceries,keks,false,false,Maxi,Integralni keks limun cia Maxi 150g,150 g,"",maxi,Integralni keks limun cia Maxi 150g,Maxi
+4056489328032,random,groceries,sira,false,false,Pilos,Ml. dez. na bazi sira kik./kak MK32 40g,40 g,"",lidl,Ml. dez. na bazi sira kik./kak MK32 40g,Pilos
+4009175907844,random,household,sred,false,false,"",Sred.ciscenje Univ.Lavender Frosch 1l,1000 ml,"",maxi,Sred.ciscenje Univ.Lavender Frosch 1l,""
+8600649999356,hard_multipack,drinks,pivo,false,true,Heineken,"Pivo Heineken NRGB 6x0,25l",6x250 ml,"",maxi,"Pivo Heineken NRGB 6x0,25l",Heineken
+9000101287233,random,groceries,"weight or volume, no other cue",false,false,Gliss,Reg u spr Split ends miracle Gliss200ml,200 ml,"",maxi,Reg u spr Split ends miracle Gliss200ml,Gliss
+4335619434561,random,baby,za beb,false,false,Lupilu,Vlažne mar. za Bebe Masl.-Kam SK1 80kom,80 pcs,"",lidl,Vlažne mar. za Bebe Masl.-Kam SK1 80kom,Lupilu
+3014400019354,random,drinks,gin,false,false,"","Gin Captain's 0,7l",700 ml,"",maxi,"Gin Captain's 0,7l",""
+4056489737902,random,groceries,donut,false,false,"","Donut sa glazurom MK120 55,4g",55.4 g,"",lidl,"Donut sa glazurom MK120 55,4g",""
+4056489508533,random,groceries,kefir,true,false,Pilos,"Kefir 2,8%, 500g MK8 0,5kg",500 g,180 g | 500 g | 1000 g,lidl,"Kefir 2,8%, 500g MK8 0,5kg",Pilos
+8718951612440,random,personal_care,pasta za zube,true,false,Kolynos,Pasta za zube super white Kolynos 75ml,75 ml,75 ml | 125 ml,maxi,Pasta za zube super white Kolynos 75ml,Kolynos
+8606028000897,random,groceries,smrz,false,false,Maxi,Smrznuti oslic bez glave Premia 1kg,1000 g,"",maxi,Smrznuti oslic bez glave Premia 1kg,Maxi
+8590421075425,random,groceries,"weight or volume, no other cue",false,false,Emma,Pistaci peceni/neslani Emma 250g,250 g,"",maxi,Pistaci peceni/neslani Emma 250g,Emma
+8601500136408,random,groceries,mleko,false,false,Zdravo,Mleko trajno 2%mm Zdravo 1L,1000 ml,"",maxi,Mleko trajno 2%mm Zdravo 1L,Zdravo
+8606111975408,random,household,kese za zamrzivac,false,false,"",Kese za zamrzivač 5L MK50 50kom.,5000 ml,"",lidl,Kese za zamrzivač 5L MK50 50kom.,""
+8606018725250,random,drinks,napitak,false,false,Nije svejedno,Napitak Visnja NijeSvejedno Nectar 1l TP,1000 ml,"",maxi,Napitak Visnja NijeSvejedno Nectar 1l TP,Nije svejedno
+8600037998718,hard_multipack,drinks,pepsi,true,true,Pepsi,Pepsi Cola 2x1.5l,2x1500 ml,1500 ml | 2x1500 ml,maxi,Pepsi Cola 2x1.5l,Pepsi
+8606104816503,random,personal_care,krema,false,false,Propanten,Krema Propanthen 50ml,50 ml,"",maxi,Krema Propanthen 50ml,Propanten
+8600197393729,random,groceries,"weight or volume, no other cue",false,false,Nature's Promise,Bezglutenske koktel stanglice NP 130g,130 g,"",maxi,Bezglutenske koktel stanglice NP 130g,Nature's Promise
+8605073300068,random,groceries,bombon,false,false,Paracinka,Bombona original Helf 80g,80 g,"",maxi,Bombona original Helf 80g,Paracinka
+7613035996960,hard_size_variant,groceries,zacin,true,false,Seas C ( Zacin C ) + MK,Zacin C 250g+25g gratis,250 g,250 g | 500 g | 1000 g,maxi,Zacin C 250g+25g gratis,Seas C ( Zacin C ) + MK
+8600084000891,random,groceries,kobasic,false,false,Yuhor,Yuhor Specijal kobasica klasik MK30 325g,325 g,"",lidl | maxi,Yuhor Specijal kobasica klasik MK30 325g | Specijal klasik kob.Yuhor 325g,Yuhor
+8004030271524,hard_multipack,groceries,tunj,false,true,Rio Mare,Tunj.u ekstra dev.maslin.ulju 4x65g,4x65 g,"",maxi,Tunj.u ekstra dev.maslin.ulju 4x65g,Rio Mare
+59095859,random,personal_care,brand Dove,false,false,Dove,Roll-on Fresh Original Dove 50ml,50 ml,"",maxi,Roll-on Fresh Original Dove 50ml,Dove
+8600114012542,random,groceries,kolac,false,false,"",Kolaci uk.Medenjaka cok.sljiva Jaffa 69g,69 g,"",maxi,Kolaci uk.Medenjaka cok.sljiva Jaffa 69g,""
+8607000388583,random,drinks,vino,false,false,"",Cuvee belo vino 12% MK6 1l,1000 ml,"",lidl,Cuvee belo vino 12% MK6 1l,""
+5997347556800,hard_multipack,groceries,kukuruz,false,true,Mogyi,Kukuruz kokicar -Maslac Mogyi 3x100g,3x100 g,"",maxi,Kukuruz kokicar -Maslac Mogyi 3x100g,Mogyi
+8600264021432,hard_multipack,groceries,caj,false,true,Moc bilja,Caj od lista koprive filt.vrecice 20x1g,20x1 g,"",maxi,Caj od lista koprive filt.vrecice 20x1g,Moc bilja
+3850105182104,hard_size_variant,groceries,"weight or volume, no other cue",true,false,Ornel,"Ornel Golden Dream 1,6l",1600 ml,1600 ml | 2400 ml,maxi,"Ornel Golden Dream 1,6l",Ornel
+9002490256821,random,drinks,energ nap,false,false,Red Bull,"Energ.napitak classic Red Bull 0,355ml",0.355 ml,"",maxi,"Energ.napitak classic Red Bull 0,355ml",Red Bull
+8809454024103,random,personal_care,maska,false,false,"",Maska za lice Hyaluron It's SKIN 17g,17 g,"",maxi,Maska za lice Hyaluron It's SKIN 17g,""
+4335619453852,random,groceries,jogurt,false,false,Milbona,Skyr jogurt natur/MK12 300g,300 g,"",lidl,Skyr jogurt natur/MK12 300g,Milbona
+4056489585800,random,drinks,sok,false,false,Solevita,100% sok od pomorandže MK6 1l,1000 ml,"",lidl,100% sok od pomorandže MK6 1l,Solevita
+8600197390926,random,groceries,tortilj,false,false,Maxi pakovano gotovo jelo,Tortilja Crispy piletina 260g,260 g,"",maxi,Tortilja Crispy piletina 260g,Maxi pakovano gotovo jelo

@@ -14,6 +14,7 @@ from barcode_image_matcher.pricelists import (
     is_brand_placeholder,
     read_price_list,
     store_from_filename,
+    strip_internal_codes,
 )
 from barcode_image_matcher.sources import manual
 
@@ -213,3 +214,18 @@ def test_manual_register_records_chain_sha_and_source(tmp_path, lidl_file, maxi_
 )
 def test_is_brand_placeholder(brand, placeholder):
     assert is_brand_placeholder(brand) is placeholder
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Ajvar blagi (OM 690g) MK12 720ml", "Ajvar blagi (OM 690g) 720ml"),
+        ("Hrskavi bar sa čokoladom SK2 160g,166g", "Hrskavi bar sa čokoladom 160g,166g"),
+        ("Bio Kinoa/MK10 400g", "Bio Kinoa/ 400g"),
+        ("Biljni liker 35% Vol. MK14,7 4x0,02l", "Biljni liker 35% Vol. 4x0,02l"),
+        (" Mladi sir 900g MK8 900g", "Mladi sir 900g 900g"),
+        ("Kobasica za pecenje MK", "Kobasica za pecenje MK"),  # Maxi's bare MK is kept
+    ],
+)
+def test_strip_internal_codes(name, expected):
+    assert strip_internal_codes(name) == expected

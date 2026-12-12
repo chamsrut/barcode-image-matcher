@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T15:21:44+00:00",
+  "generated_at": "2026-12-12T18:36:57+00:00",
   "scope": "Price lists downloaded by hand from the chains' own websites (data.gov.rs refused the author's network). A sample of chains and stores, not the national dataset.",
   "coverage": [
     {
@@ -177,6 +177,6 @@
     "max_calls": 38188,
     "price_per_1k_usd": 1.0,
     "max_cost_usd": 38.188,
-    "note": "Upper bound: every searchable product needs both searches. Open Food Facts hits would lower it; that hit rate is not measured yet."
+    "note": "Upper bound: every searchable product needs both searches. Open Food Facts hits and early stops lower it."
   }
 }

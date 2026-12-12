@@ -64,7 +64,7 @@ class Settings:
     serper_max_calls: int = 300
     serper_price_per_1k: float = 1.00
     http_concurrency: int = 8
-    off_user_agent: str | None = None
+    off_user_agent: str | None = field(default=None, repr=False)  # often has a contact email
     serper_api_key: str | None = field(default=None, repr=False)
 
 

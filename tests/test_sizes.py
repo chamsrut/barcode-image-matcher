@@ -2,7 +2,7 @@
 
 import pytest
 
-from barcode_image_matcher.sizes import PackSize, parse_size
+from barcode_image_matcher.sizes import PackSize, parse_size, remove_sizes
 
 CASES = [
     # (product name, unit hint, count, amount, unit)
@@ -84,3 +84,39 @@ def test_no_size_in_name(name, hint):
 
 def test_total():
     assert PackSize(count=6, amount=500, unit="ml").total == pytest.approx(3000)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Cockta limeta 0.5l PET", "Cockta limeta PET"),
+        ("Pivo Jelen can 4x0.5l pack", "Pivo Jelen can pack"),
+        ("Ajvar blagi (OM 690g) MK12 720ml", "Ajvar blagi (OM ) MK12"),
+        ("Escajg u boji 12/1 Texell TIE-SC308", "Escajg u boji Texell TIE-SC308"),
+        ("Sir Edam 45% Maxi slajs 300g", "Sir Edam 45% Maxi slajs"),  # percentages stay
+        ("Instant kafa 3u1 MK24 18g", "Instant kafa 3u1 MK24"),
+        ("Hleb beli", "Hleb beli"),
+    ],
+)
+def test_remove_sizes(name, expected):
+    assert remove_sizes(name) == expected
+
+
+@pytest.mark.parametrize(
+    ("size", "text"),
+    [
+        (PackSize(1, 400, "g"), "400 g"),
+        (PackSize(6, 500, "ml"), "6x500 ml"),
+        (PackSize(1, 12.5, "g"), "12.5 g"),
+        (PackSize(1, 10, "pcs"), "10 pcs"),
+    ],
+)
+def test_str(size, text):
+    assert str(size) == text
+
+
+def test_sizes_print_without_exponents():
+    # "Dizalica Dunlop 1500kg" printed as 1.5e+06 g, which read back as 6 g.
+    size = PackSize(1, 1_500_000.0, "g")
+    assert str(size) == "1500000 g"
+    assert parse_size(str(size)) == size

@@ -1,0 +1,68 @@
+{
+  "products_file": "data/interim/products.parquet",
+  "generated_at": "2026-12-12T18:37:36+00:00",
+  "seed": 20261212,
+  "requested": {
+    "random": 100,
+    "hard": 50
+  },
+  "rules": {
+    "frame": "searchable products (valid barcode, not an in-store code) whose category read from the name is in scope",
+    "in_scope_categories": [
+      "groceries",
+      "drinks",
+      "household",
+      "paper",
+      "personal_care",
+      "baby",
+      "pet"
+    ],
+    "seeded_order": "sha256 of the seed and the barcode; a product's place depends on nothing else, so later category fixes only change the rows they touch",
+    "random": "the first products of the frame in the seeded order: a simple random sample",
+    "hard_size_variant": "one product per brand + name with two or more pack sizes in the data, groups in seeded order; products already in the random stratum excluded",
+    "hard_multipack": "multipacks (pack count above 1 in the parsed size) in seeded order; products already picked excluded",
+    "order": "rows in a second seeded order, so --limit runs take a mixed prefix"
+  },
+  "frame": {
+    "searchable": 19094,
+    "in_scope": 13171,
+    "by_category": {
+      "groceries": 8025,
+      "drinks": 1803,
+      "household": 962,
+      "paper": 165,
+      "personal_care": 1453,
+      "baby": 418,
+      "pet": 345
+    },
+    "excluded_by_category": {
+      "tobacco": 317,
+      "toys": 713,
+      "decorations": 1316,
+      "non_food": 2827
+    },
+    "unknown_category": 750
+  },
+  "pools": {
+    "size_variant_groups": 638,
+    "size_variant_products": 1387,
+    "multipacks": 347
+  },
+  "sample": {
+    "total": 150,
+    "by_stratum": {
+      "hard_multipack": 25,
+      "hard_size_variant": 25,
+      "random": 100
+    },
+    "hard_cases_any_stratum": 59,
+    "by_category": {
+      "baby": 4,
+      "drinks": 21,
+      "groceries": 93,
+      "household": 12,
+      "personal_care": 13,
+      "pet": 7
+    }
+  }
+}

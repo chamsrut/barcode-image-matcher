@@ -432,7 +432,7 @@ def _profile_dict(
             "price_per_1k_usd": price_per_1k,
             "max_cost_usd": round(max_calls / 1000 * price_per_1k, 4),
             "note": "Upper bound: every searchable product needs both searches. Open Food Facts "
-            "hits would lower it; that hit rate is not measured yet.",
+            "hits and early stops lower it.",
         },
     }
 
