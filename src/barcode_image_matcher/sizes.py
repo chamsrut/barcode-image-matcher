@@ -3,15 +3,19 @@
 Names carry the size as text: ``400G``, ``0,2kg``, ``6x0,5L``, ``10 KOM``, ``1Л``. The parser
 finds every number + unit token, then picks one:
 
-1. tokens inside parentheses are ignored when there are tokens outside them
-   (``Ajvar (OM 690g) 720ml``: drained weight in brackets, pack size outside);
-2. weight and volume beat piece counts (``Ariel 5,2kg/80 pranja``);
+1. tokens inside parentheses or right after a ``+`` are set aside when there are others
+   (``Ajvar (OM 690g) 720ml``: drained weight in brackets; ``Vegeta 950g+150g gratis``);
+2. weight and volume beat piece counts (``Ariel 5,2kg/80 pranja``, ``Indomie 5/1 350g``);
 3. the last remaining token wins (chain names often end with the declared pack size);
 4. if a multipack (``4x125g``) anywhere in the name has the same total, it is returned instead,
    because it says more.
 
-Percentages, numbers glued to letters (``7DAYS``, ``MK30``) and units followed by letters
-(``85l.MK10``) are not sizes. Units: ``g`` (from g, kg), ``ml`` (from ml, cl, dl, l) and ``pcs``.
+A size may follow a letter or an abbreviation dot, because truncated names glue it to the
+previous word (``Hipp190g``, ``Domaine de la B.0,75l``). Percentages, numbers without a unit
+(``7DAYS``, ``MK30``) and units followed by letters (``85l.MK10``) are not sizes. Piece counts
+also come as ``N/1`` (``Escajg 12/1``: 12 pieces). Units: ``g`` (from g, kg), ``ml`` (from ml,
+cl, dl, l) and ``pcs``. A comma-separated list of sizes (``90g,95g,100g``) means one code
+covers several variants, so it gives None.
 """
 
 from __future__ import annotations
@@ -32,7 +36,7 @@ for _spellings, _unit, _factor in [
     (
         (
             "kom", "komad", "komada", "komadi", "ком", "комад", "комада",
-            "pcs", "pc", "stk", "ct",
+            "pcs", "pc", "stk", "ct", "listić", "listića", "listova",
         ),
         "pcs",
         1,
@@ -43,8 +47,8 @@ for _spellings, _unit, _factor in [
 
 _UNIT_ALT = "|".join(sorted(map(re.escape, _UNITS), key=len, reverse=True))
 _NUM = r"\d+(?:[.,]\d+)?"
-# A token must not start inside a word or a number ...
-_START = r"(?<![\w.,])"
+# A token must not start inside a number (``2,8%``, ``8.11``) ...
+_START = r"(?<!\d)(?<!\d[.,])"
 # ... and its unit must not run into a word or an abbreviation (``85l.MK10``).
 _END = r"(?!\w)(?!\.\w)"
 
@@ -53,6 +57,8 @@ _MULTI = re.compile(
     re.IGNORECASE,
 )
 _SINGLE = re.compile(rf"{_START}(?P<num>{_NUM})\s*(?P<unit>{_UNIT_ALT}){_END}", re.IGNORECASE)
+# "N/1": N pieces per pack. "1/72" (a scale) and "33/20" are not.
+_PER_PACK = re.compile(rf"{_START}(?P<count>\d+)\s*/\s*1(?!\d)(?![.,]\d)")
 
 
 @dataclass(frozen=True)
@@ -71,7 +77,7 @@ class _Token:
     size: PackSize
     start: int
     end: int
-    in_parens: bool
+    secondary: bool  # in parentheses or right after a "+"
     multipack: bool
 
 
@@ -96,23 +102,30 @@ def _paren_spans(name: str) -> list[tuple[int, int]]:
 def _tokens(name: str) -> list[_Token]:
     parens = _paren_spans(name)
 
-    def inside(pos: int) -> bool:
-        return any(a < pos < b for a, b in parens)
+    def secondary(pos: int) -> bool:
+        in_parens = any(a < pos < b for a, b in parens)
+        return in_parens or name[:pos].rstrip().endswith("+")
 
     tokens: list[_Token] = []
     taken: list[tuple[int, int]] = []
     for m in _MULTI.finditer(name):
         unit, amount = _amount(m["num"], m["unit"])
         size = PackSize(count=int(m["count"]), amount=amount, unit=unit)
-        tokens.append(_Token(size, m.start(), m.end(), inside(m.start()), True))
+        tokens.append(_Token(size, m.start(), m.end(), secondary(m.start()), True))
         taken.append(m.span())
     for m in _SINGLE.finditer(name):
         if any(a <= m.start() < b for a, b in taken):
             continue
         unit, amount = _amount(m["num"], m["unit"])
         tokens.append(
-            _Token(PackSize(1, amount, unit), m.start(), m.end(), inside(m.start()), False)
+            _Token(PackSize(1, amount, unit), m.start(), m.end(), secondary(m.start()), False)
         )
+        taken.append(m.span())
+    for m in _PER_PACK.finditer(name):
+        if any(a <= m.start() < b for a, b in taken) or int(m["count"]) == 0:
+            continue
+        size = PackSize(1, float(m["count"]), "pcs")
+        tokens.append(_Token(size, m.start(), m.end(), secondary(m.start()), False))
     return sorted(tokens, key=lambda t: t.start)
 
 
@@ -128,7 +141,11 @@ def parse_size(name: str, unit_hint: str | None = None) -> PackSize | None:
     tokens = _tokens(name)
     if not tokens:
         return None
-    pool = [t for t in tokens if not t.in_parens] or tokens
+    # "90g,95g,100g": one code listed with several variants, so there is no single size.
+    for a, b in zip(tokens, tokens[1:], strict=False):
+        if name[a.end : b.start].strip() == ",":
+            return None
+    pool = [t for t in tokens if not t.secondary] or tokens
     measured = [t for t in pool if t.size.unit != "pcs"]
     chosen = (measured or pool)[-1]
     for t in tokens:

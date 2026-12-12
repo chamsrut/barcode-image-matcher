@@ -26,7 +26,49 @@ CASES = [
 ]
 
 
-@pytest.mark.parametrize(("name", "hint", "count", "amount", "unit"), CASES)
+# Real names from the Lidl and Maxi price lists (December 2026), expected values checked by hand
+# against the name and, where the chain gives one, its pack quantity or unit price.
+REAL_CASES = [
+    # Lidl: the declared pack size comes last; bracketed drained weight (OM) is not it.
+    ("Ajvar blagi (OM 690g) MK12 720ml", "kg", 1, 720, "ml"),
+    # Lidl: bracketed multipack in g, declared multipack in ml.
+    ("Mini mix Eis Classic(12x36g) MK12 12x50ml", "kg", 12, 50, "ml"),
+    # Maxi: total and its breakdown agree, so the more detailed multipack wins.
+    ("Puding choco-loco Vindija 500g (4x125g)", "kg", 4, 125, "g"),
+    # Lidl kitchen roll: "2x85l." is 2 rolls of 85 sheets, not 85 litres.
+    ("Kuh.ub.Jumbo,dv.2x85l.MK10 170listić", "listić", 1, 170, "pcs"),
+    # Maxi: the gratis extra is not the pack size (Maxi's quantity: 0.95 kg).
+    ("Za VP Vegeta 950g+150g gratis", "kg", 1, 950, "g"),
+    # Maxi truncates names to 40 characters, gluing the size to the previous word.
+    ("Kas.bio voc.zit-kru.jab.spel Hipp190g", "kg", 1, 190, "g"),
+    ("Vino crveno Merlot Domaine de la B.0,75l", "l", 1, 750, "ml"),
+    ("Pasta Parodontax G+S & Breath Wh.75ml", "l", 1, 75, "ml"),
+    # Lidl: alcohol percentage, then a multipack in litres.
+    ("Biljni liker 35% Vol. MK20 4x0,02l", "l", 4, 20, "ml"),
+    # Maxi writes pieces per pack as "N/1".
+    ("Escajg u boji 12/1 Texell TIE-SC308", "kom", 1, 12, "pcs"),
+    # ... but a weight beats a piece count (5 packets, 350 g in total).
+    ("Supa inst.nudl.ukus pil.Indomie 5/1 350g", "kg", 1, 350, "g"),
+    # Volume beats a count of washes.
+    ("Tecni deterdzent Ariel MS 3,6l/80 pranja", "l", 1, 3600, "ml"),
+    # Lidl uses the German "Stk." for pieces.
+    ("Ananas bez krune, komad 1Stk.", "kom.", 1, 1, "pcs"),
+    # Lidl: a truncated "1,5k" before the real "1,5kg".
+    ("Krompir crveni za salate, 1,5k 1,5kg", "kg", 1, 1500, "g"),
+    # Maxi: "5+1 gratis" is not a size, the bracketed weight is secondary.
+    ("Slad.kapri multi 5+1 gratis 420ml(360g)", "l", 1, 420, "ml"),
+]
+
+REAL_NO_SIZE = [
+    ("Zyn cool mint 3mg mini", "kom"),  # nicotine strength, not a pack size
+    ("Milka SK22 90g,95g,100g", "kg"),  # Lidl: one code for several variants, no single size
+    ("Domace junece grudi MK", "kg"),  # sold by weight
+    ("Wenyi vatrogasni kamion 1:16", "kom"),  # model scale
+    ("Igracka Auto Mattel HW mini u ass.1/72", "kom"),  # assortment, not "N/1"
+]
+
+
+@pytest.mark.parametrize(("name", "hint", "count", "amount", "unit"), CASES + REAL_CASES)
 def test_parse_size(name, hint, count, amount, unit):
     size = parse_size(name, hint)
     assert size is not None, name
@@ -35,7 +77,7 @@ def test_parse_size(name, hint, count, amount, unit):
     assert size.unit == unit
 
 
-@pytest.mark.parametrize(("name", "hint"), [("BANANE", "kg"), ("Hleb beli", None)])
+@pytest.mark.parametrize(("name", "hint"), [("BANANE", "kg"), ("Hleb beli", None), *REAL_NO_SIZE])
 def test_no_size_in_name(name, hint):
     assert parse_size(name, hint) is None
 
