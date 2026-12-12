@@ -219,5 +219,15 @@ def profile() -> None:
     )
 
 
+@app.command()
+def report() -> None:
+    """Rewrite the generated README blocks from reports/*.json."""
+    from barcode_image_matcher import report as report_module
+
+    paths = load_settings().paths
+    changed = report_module.run(paths.readme, paths.reports)
+    typer.echo("README.md updated." if changed else "README.md already up to date.")
+
+
 if __name__ == "__main__":
     app()
