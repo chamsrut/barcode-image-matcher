@@ -190,9 +190,11 @@ def build(parsed: list[ParsedFile], price_per_1k: float) -> ProfileResult:
         .agg(
             implied=pl.col("implied").median(),
             from_qty=pl.col("from_qty").any(),
-            ref_unit=pl.col("unit_price_unit").drop_nulls().mode().first(),
-            name=pl.col("name").drop_nulls().mode().first(),
+            # The most frequent value; a tie goes to the first in sort order, so reruns agree.
+            ref_unit=pl.col("unit_price_unit").drop_nulls().mode().sort().first(),
+            name=pl.col("name").drop_nulls().mode().sort().first(),
         )
+        .sort("code", "chain")  # a fixed chain order, so the detail chosen below never varies
     )
     by_code: dict[str, list[dict[str, Any]]] = {}
     for rec in implied.iter_rows(named=True):

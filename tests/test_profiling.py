@@ -1,10 +1,12 @@
 """bim profile: cross-check rules and an end-to-end run on small synthetic files."""
 
+import json
 from collections import Counter
 
 import pytest
 
 from barcode_image_matcher import profiling
+from barcode_image_matcher.gtin import is_valid_gtin
 from barcode_image_matcher.pricelists import read_price_list
 from barcode_image_matcher.profiling import build, cross_check
 from barcode_image_matcher.sizes import PackSize
@@ -121,3 +123,78 @@ def test_build_end_to_end(parsed):
 def test_ranked_breaks_ties_by_name():
     counts = Counter({"b": 1, "c": 2, "a": 1})
     assert list(profiling._ranked(counts).items()) == [("c", 2), ("a", 1), ("b", 1)]
+
+
+def ean13(first12):
+    return next(first12 + d for d in "0123456789" if is_valid_gtin(first12 + d))
+
+
+@pytest.fixture
+def tied(tmp_path):
+    """Price lists full of ties, one row per Lidl store each. Keks products have two names,
+    Napolitanke products two units. Each Cokolada product agrees with Lidl's and Maxi's lists on
+    different bases, so the detail reported depends on which chain comes first. A few rows have
+    no usable barcode and end up among the rejected rows."""
+    keks = [ean13(f"86000020{i:04}") for i in range(30)]
+    napolitanke = [ean13(f"86000040{i:04}") for i in range(30)]
+    cokolada = [ean13(f"86000030{i:04}") for i in range(30)]
+    banner = "====== FILIJALA: {0}  Grad - Ulica {0} , Ulica {0} , Grad ======;;;';;;;;;;;"
+    row = "{};{};Brend;'{};{};11-12-2026;{};{};;;;20"
+    lidl = [LIDL.splitlines()[0], banner.format(101)]
+    lidl += [
+        row.format(101, f"Keks {i} 300g", c, "kg", "99,99", "333,30") for i, c in enumerate(keks)
+    ]
+    lidl += [
+        row.format(101, f"Napolitanke {i} 300g", c, "kg", "99,99", "333,30")
+        for i, c in enumerate(napolitanke)
+    ]
+    lidl += [
+        row.format(101, f"Cokolada {i} 100g", c, "kg", "99,99", "999,90")
+        for i, c in enumerate(cokolada)
+    ]
+    lidl += [
+        row.format(101, f"Ananas {i}, komad", "0000000000000", "kom.", "339,99", "339,99")
+        for i in range(5)
+    ]
+    lidl += [banner.format(102)]
+    lidl += [row.format(102, f"Keks {i}", c, "kom.", "99,99", "99,99") for i, c in enumerate(keks)]
+    lidl += [
+        row.format(102, f"Napolitanke {i} 300g", c, "kom.", "99,99", "99,99")
+        for i, c in enumerate(napolitanke)
+    ]
+    maxi = [MAXI.splitlines()[0]]
+    maxi += [
+        f"Cokolada {i} 100g;Milka;{c};.1;99.99 rsd;999.90 rsd/kg;;;;VAŽEĆI_CENOVNIK"
+        for i, c in enumerate(cokolada)
+    ]
+    lidl_path = tmp_path / "lidl.csv"
+    lidl_path.write_bytes(("\n".join(lidl) + "\n").encode("cp1250"))
+    maxi_path = tmp_path / "MEGA_MAXI_01_ULICA_GRAD_20261212.csv"
+    maxi_path.write_bytes(("\n".join(maxi) + "\n").encode("utf-8"))
+    return [(lidl_path, "lidl"), (maxi_path, "maxi")]
+
+
+def test_two_runs_of_the_profile_are_identical(tied):
+    first, second = (
+        build([read_price_list(path, chain) for path, chain in tied], price_per_1k=1.0)
+        for _ in range(2)
+    )
+    # The fixture must really be full of ties, or this test proves nothing.
+    products = first.products.to_dicts()
+    assert sum(len(p["names"]) == 2 for p in products) == 30
+    details = [set(map(tuple, json.loads(p["xcheck_by_chain"]).values())) for p in products]
+    assert sum(len(d) == 2 for d in details) == 30
+    assert first.rejected.height == 5
+    # A tie goes to the first value in sort order: "kg" before "kom", so 0.65 kg against 300 g.
+    napolitanke = {
+        (p["xcheck_status"], p["xcheck_detail"])
+        for p in products
+        if p["name"].startswith("Napolitanke")
+    }
+    assert napolitanke == {("disagree", "per kg/l")}
+
+    assert first.products.equals(second.products)
+    assert first.rejected.equals(second.rejected)
+    first.profile.pop("generated_at")
+    second.profile.pop("generated_at")
+    assert json.dumps(first.profile) == json.dumps(second.profile)
