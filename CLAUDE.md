@@ -100,7 +100,7 @@ Verified on three Mega Maxi hypermarkets, files dated 20261212.
 1. `fetch`: find the price-list datasets through the API and download them to `data/raw/`, skipping unchanged files. Record source URLs in `reports/sources.json`. `fetch --from-dir data/manual` registers hand-downloaded chain files instead (see Data sources); both write their own section of `sources.json`.
 2. `profile`: load current rows, normalize, dedupe, classify, parse sizes, write `data/interim/products.parquet`. Write counts to `reports/profile.json`: rows, retailers, unique GTINs, invalid, in-store, 860 vs other, size-parse rate, price cross-check agreement, estimated Serper calls and cost for a full run. `bim sample` then draws the evaluation sample from it with a fixed seed: `reports/sample.csv` and `reports/sample.json`.
 3. `retrieve`: per product of the sample given with `--sample`, Open Food Facts by barcode (free), then Serper images by barcode, then Serper images by brand + name + size (`gl=rs`). Stop early on a clear match. asyncio with a semaphore (`HTTP_CONCURRENCY`), tenacity retries with backoff on 429, 5xx and timeouts, resumable through a status table.
-4. `score`: score candidates on metadata first (size in title vs record, brand and name tokens, barcode in title or link, source domain, image dimensions). Download the top 2 candidates, verify them, convert to `data/images/{gtin}.webp`. Decision and reason code go to `data/out/results.csv`; counts go to `reports/summary.json`.
+4. `score`: score candidates on metadata first (size in title vs record, brand and name tokens, barcode in title or link, source domain, image dimensions). Download the top 2 candidates (the second only when the first image fails), verify them, convert to `data/images/{gtin}.webp` (uncertain products' images to `data/images/uncertain/`, kept for labelling). Decision and reason code go to `data/out/results.csv`, every candidate's score and reasons to `data/out/score_log.jsonl`; counts go to `reports/summary.json`. Thresholds and weights live in `config.py` (`ScoringConfig`, `ImageConfig`).
 5. `label`: a static HTML page for labelling the evaluation sample. I do the labelling.
 6. `metrics`: precision on matched (95% Wilson interval, with n), coverage, uncertain share, Serper calls per match, cost per 1,000 products (`SERPER_PRICE_PER_1K`, default 1.00), and precision/coverage at several score thresholds. Write `reports/metrics.json`.
 7. `report`: rewrite the README blocks between `<!-- PROFILE:START -->` / `<!-- PROFILE:END -->` and `<!-- RESULTS:START -->` / `<!-- RESULTS:END -->` from `reports/*.json`.
@@ -119,10 +119,11 @@ Modules marked `*` are planned and don't exist yet.
 
 ```
 src/barcode_image_matcher/
-  cli.py  config.py  cache.py  gtin.py  sizes.py  scoring.py  images.py*
+  cli.py  config.py (settings, scoring and image thresholds)  cache.py  gtin.py  sizes.py
   pricelists.py (read any price-list layout)  profiling.py (bim profile)
   categories.py  sampling.py (bim sample)  retrieval.py (bim retrieve)
-  labeling.py*  metrics.py*  report.py
+  scoring.py (candidate rules)  variants.py (variant words)  images.py (download, WebP)
+  matching.py (bim score)  labeling.py*  metrics.py*  report.py
   sources/  datagov.py  manual.py (--from-dir)  off.py  serper.py
 tests/
 reports/   committed: small aggregated JSON/CSV, plus the evaluation sample (sample.csv)

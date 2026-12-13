@@ -2,7 +2,7 @@
 
 import pytest
 
-from barcode_image_matcher.sizes import PackSize, parse_size, remove_sizes
+from barcode_image_matcher.sizes import PackSize, find_sizes, parse_size, remove_sizes
 
 CASES = [
     # (product name, unit hint, count, amount, unit)
@@ -120,3 +120,32 @@ def test_sizes_print_without_exponents():
     size = PackSize(1, 1_500_000.0, "g")
     assert str(size) == "1500000 g"
     assert parse_size(str(size)) == size
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Vegeta 950g+150g gratis", [PackSize(1, 950.0, "g"), PackSize(1, 150.0, "g")]),
+        ("Pirinac Thai 500g 4x125g", [PackSize(1, 500.0, "g"), PackSize(4, 125.0, "g")]),
+        ("6x0,5L", [PackSize(6, 500.0, "ml")]),  # the inner 0,5 L is not repeated
+        ("Pivo 6 x 0,33 l", [PackSize(6, 330.0, "ml")]),
+        ("2,8% mleko 1l", [PackSize(1, 1000.0, "ml")]),
+        ("Nutella 400g", [PackSize(1, 400.0, "g")]),
+        ("no size", []),
+        ("", []),
+    ],
+)
+def test_find_sizes(text, expected):
+    assert find_sizes(text) == expected
+
+
+def test_find_sizes_reads_a_piece_count():
+    found = find_sizes("Escajg 12/1")
+    assert found == [parse_size("Escajg 12/1")]
+    assert found[0].unit == "pcs"
+    assert found[0].total == 12
+
+
+def test_find_sizes_includes_the_size_parse_size_returns():
+    for text in ("Vegeta 950g+150g gratis", "Pirinac Thai 500g 4x125g", "Mleko 1l"):
+        assert parse_size(text) in find_sizes(text)

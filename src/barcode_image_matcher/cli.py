@@ -311,6 +311,44 @@ def retrieve(
             raise typer.Exit(1)
 
 
+@app.command()
+def score(
+    sample: Annotated[Path, typer.Option(help="Sample CSV written by `bim sample`.")],
+    limit: Annotated[
+        int | None,
+        typer.Option(
+            min=1,
+            help="Score only the first N products; results.csv and score_log.jsonl then hold "
+            "only those, and reports/summary.json is left as it was.",
+        ),
+    ] = None,
+) -> None:
+    """Score the cached candidates, download the best images, decide matched/uncertain/unmatched."""
+    from barcode_image_matcher import matching
+
+    settings = load_settings()
+    if not sample.is_file():
+        typer.echo(f"{sample} not found; run `bim sample`.", err=True)
+        raise typer.Exit(1)
+    if not settings.paths.cache_db.is_file():
+        typer.echo("data/cache.sqlite not found; run `bim retrieve` first.", err=True)
+        raise typer.Exit(1)
+    typer.echo(
+        "No Serper or Open Food Facts calls: candidates come from the cache; "
+        "only the images of the best candidates are downloaded."
+    )
+    result = matching.run(settings, sample, limit=limit, echo=typer.echo)
+    typer.echo(f"Scored {result.products} products:")
+    for decision, count in result.decisions.items():
+        top = ", ".join(f"{r} {n}" for r, n in result.primary_reasons[decision].most_common(5))
+        typer.echo(f"  {decision:<9} {count:>4}  ({top})")
+    typer.echo(f"Images: {result.images_saved} saved, {result.images_failed} products without one.")
+    written = ["data/out/results.csv", "data/out/score_log.jsonl"]
+    if result.wrote_summary:
+        written.append("reports/summary.json")
+    typer.echo("Wrote " + ", ".join(written))
+
+
 def _print_plan(plan: Plan, sample: Path) -> None:
     typer.echo("Dry run: reads the cache only, no network requests.")
     typer.echo(f"{sample}: {plan.products} products, {plan.done} finished, {plan.todo} to search.")

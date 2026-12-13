@@ -168,6 +168,11 @@ def parse_size(name: str, unit_hint: str | None = None) -> PackSize | None:
     return chosen.size
 
 
+def find_sizes(text: str) -> list[PackSize]:
+    """Every size token ``parse_size`` sees in ``text``, in text order; a multipack once."""
+    return [token.size for token in _tokens(text)]
+
+
 def remove_sizes(name: str) -> str:
     """The name without the size tokens ``parse_size`` sees, with whitespace collapsed."""
     parts, last = [], 0

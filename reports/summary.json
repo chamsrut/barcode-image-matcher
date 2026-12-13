@@ -1,0 +1,211 @@
+{
+  "generated_at": "2026-12-13T11:32:52+00:00",
+  "sample_file": "reports/sample.csv",
+  "products": 150,
+  "decisions": {
+    "matched": 118,
+    "uncertain": 27,
+    "unmatched": 5
+  },
+  "decisions_by_stratum": {
+    "random": {
+      "matched": 75,
+      "uncertain": 22,
+      "unmatched": 3
+    },
+    "hard_size_variant": {
+      "matched": 24,
+      "uncertain": 1,
+      "unmatched": 0
+    },
+    "hard_multipack": {
+      "matched": 19,
+      "uncertain": 4,
+      "unmatched": 2
+    }
+  },
+  "primary_reasons": {
+    "matched": {
+      "barcode": 102,
+      "brand_size_variant": 16
+    },
+    "uncertain": {
+      "product_brand_unknown": 9,
+      "size_missing": 7,
+      "brand_missing": 5,
+      "several_images_on_page": 3,
+      "name_overlap_low": 1,
+      "product_size_implausible": 1,
+      "variant_extra": 1
+    },
+    "unmatched": {
+      "only_conflicting": 3,
+      "image_failed": 2
+    }
+  },
+  "reason_codes": {
+    "matched": {
+      "size_match": 102,
+      "image_has_barcode": 96,
+      "name_overlap_high": 95,
+      "brand_match": 92,
+      "tier_aggregator": 60,
+      "image_large": 55,
+      "variant_match": 54,
+      "image_medium": 49,
+      "barcode_in_link": 39,
+      "name_overlap_low": 23,
+      "tier_retailer": 23,
+      "tier_database": 21,
+      "brand_missing": 16,
+      "image_size_unknown": 14,
+      "tier_other": 14,
+      "image_name_match": 12,
+      "product_brand_unknown": 10,
+      "variant_missing": 9,
+      "size_missing": 7,
+      "variant_extra": 6,
+      "product_size_unknown": 5,
+      "size_same_total": 4,
+      "barcode_in_title": 3,
+      "first_image_failed": 1
+    },
+    "uncertain": {
+      "name_overlap_high": 25,
+      "image_large": 21,
+      "size_match": 18,
+      "variant_match": 14,
+      "tier_retailer": 13,
+      "brand_match": 9,
+      "brand_missing": 9,
+      "product_brand_unknown": 9,
+      "size_missing": 8,
+      "tier_other": 8,
+      "image_name_match": 7,
+      "image_medium": 6,
+      "tier_aggregator": 6,
+      "first_image_failed": 3,
+      "several_images_on_page": 3,
+      "name_overlap_low": 2,
+      "variant_extra": 2,
+      "product_size_implausible": 1,
+      "variant_missing": 1
+    },
+    "unmatched": {
+      "no_evidence": 3,
+      "other_barcode": 3,
+      "image_failed": 2,
+      "product_brand_unknown": 2,
+      "size_mismatch": 2,
+      "tier_blocked": 2,
+      "image_name_conflict": 1,
+      "variant_conflict": 1
+    }
+  },
+  "chosen": {
+    "source": {
+      "serper_barcode": 96,
+      "serper_text": 35,
+      "off": 14
+    },
+    "tier": {
+      "aggregator": 66,
+      "retailer": 36,
+      "other": 22,
+      "database": 21
+    }
+  },
+  "candidates": {
+    "total": 2060,
+    "strong": 305,
+    "plausible": 423,
+    "rejected": 1332,
+    "rejection_reasons": {
+      "no_evidence": 791,
+      "other_barcode": 323,
+      "size_mismatch": 299,
+      "image_name_conflict": 220,
+      "variant_conflict": 105,
+      "tier_blocked": 97,
+      "image_not_packshot": 39,
+      "image_too_small": 20,
+      "pack_count_mismatch": 20,
+      "image_extreme_aspect": 17,
+      "image_url_unusable": 4
+    }
+  },
+  "images": {
+    "saved": 145,
+    "saved_matched": 118,
+    "saved_uncertain": 27,
+    "reused": 144,
+    "first_choice": 141,
+    "second_choice": 4,
+    "products_failed": 2,
+    "download_failures": {
+      "http_error": 6
+    }
+  },
+  "thresholds": {
+    "scoring": {
+      "size_tolerance": 0.01,
+      "plausible_g": [
+        3.0,
+        50000.0
+      ],
+      "plausible_ml": [
+        5.0,
+        50000.0
+      ],
+      "plausible_pcs": [
+        1.0,
+        10000.0
+      ],
+      "min_name_overlap": 0.5,
+      "min_name_word_chars": 3,
+      "min_shared_prefix": 4,
+      "token_fuzzy_ratio": 85.0,
+      "min_brand_site_chars": 4,
+      "min_image_side": 150,
+      "large_image_side": 500,
+      "max_aspect_ratio": 3.0,
+      "trusted_tiers": [
+        "retailer",
+        "brand",
+        "aggregator",
+        "database"
+      ],
+      "weight_barcode": 50.0,
+      "weight_brand": 15.0,
+      "weight_size": 20.0,
+      "weight_size_same_total": 8.0,
+      "weight_variant_match": 10.0,
+      "weight_variant_missing": -10.0,
+      "weight_variant_extra": -5.0,
+      "weight_name_overlap": 15.0,
+      "weight_tier_retailer": 10.0,
+      "weight_tier_brand": 10.0,
+      "weight_tier_aggregator": 6.0,
+      "weight_tier_database": 6.0,
+      "weight_image_large": 5.0,
+      "weight_image_medium": 2.0,
+      "weight_rank": -0.5
+    },
+    "domain_lists": {
+      "retailer": 124,
+      "aggregator": 20,
+      "database": 1,
+      "blocked": 33
+    },
+    "images": {
+      "per_product": 2,
+      "timeout_s": 20.0,
+      "max_bytes": 10485760,
+      "max_pixels": 40000000,
+      "min_side": 150,
+      "max_aspect_ratio": 3.0,
+      "min_value_range": 8,
+      "webp_quality": 85
+    }
+  }
+}
