@@ -349,6 +349,29 @@ def score(
     typer.echo("Wrote " + ", ".join(written))
 
 
+@app.command()
+def label(
+    results: Annotated[
+        Path | None,
+        typer.Option(help="results.csv from `bim score` (default data/out/results.csv)."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option(help="Page to write (default data/out/label.html).")
+    ] = None,
+) -> None:
+    """Write the HTML page for labelling matched and uncertain products by hand (no network)."""
+    from barcode_image_matcher import labeling
+
+    settings = load_settings()
+    try:
+        page = labeling.run(settings, results, out)
+    except FileNotFoundError as exc:
+        typer.echo(f"{exc.filename} not found; run `bim score` first.", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"{page.items} products on the page, {page.left_out} left out (no image file).")
+    typer.echo(f"Wrote {page.path}")
+
+
 def _print_plan(plan: Plan, sample: Path) -> None:
     typer.echo("Dry run: reads the cache only, no network requests.")
     typer.echo(f"{sample}: {plan.products} products, {plan.done} finished, {plan.todo} to search.")
@@ -374,6 +397,79 @@ def _print_plan(plan: Plan, sample: Path) -> None:
         typer.echo("Text queries of the first products (sent only without an earlier clear match):")
         for code, query in plan.examples:
             typer.echo(f"  {code}  {query}")
+
+
+@app.command()
+def metrics(
+    labels: Annotated[
+        Path | None,
+        typer.Option(help="Labels exported by the label page (default data/out/labels.csv)."),
+    ] = None,
+) -> None:
+    """Precision, coverage and cost from the hand labels: reports/metrics.json."""
+    from barcode_image_matcher import metrics as metrics_module
+
+    settings = load_settings()
+    root = settings.paths.root
+    labels = labels or settings.paths.out / "labels.csv"
+    if not labels.is_file():
+        typer.echo(
+            f"{metrics_module.relative(labels, root)} not found: label with 'bim label' and "
+            "export the labels first.",
+            err=True,
+        )
+        raise typer.Exit(1)
+    try:
+        m = metrics_module.run(settings, labels)
+    except (ValueError, FileNotFoundError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    _print_metrics(m)
+    written = metrics_module.relative(settings.paths.reports / "metrics.json", root)
+    typer.echo(f"Wrote {written}")
+
+
+def _fmt_rate(r: dict) -> str:
+    if r["n"] == 0:
+        return "n/a (n=0)"
+    low, high = r["ci95"]
+    return f"{r['correct']}/{r['n']} = {r['rate']:.1%} (95% CI {low:.1%} to {high:.1%})"
+
+
+def _fmt_precision(r: dict) -> str:
+    return "precision n/a" if r["n"] == 0 else f"precision {r['rate']:.1%} of {r['n']} labelled"
+
+
+def _print_metrics(m: dict) -> None:
+    p, c, cost, lab = m["precision"], m["coverage"], m["cost"], m["labels"]
+    typer.echo(f"Precision on matched: {_fmt_rate(p['matched'])}")
+    for name, r in {**p["by_evidence"], **p["by_stratum"]}.items():
+        typer.echo(f"  {name}: {_fmt_rate(r)}")
+    typer.echo(f"Uncertain that were correct: {_fmt_rate(m['uncertain']['correct'])}")
+    typer.echo(
+        "Coverage: " + ", ".join(f"{k} {v['matched']}/{v['searchable']}" for k, v in c.items())
+    )
+    typer.echo(
+        "Matched by minimum score: "
+        + ", ".join(
+            f"{t['min_score']:g}+ {t['matched']} ({_fmt_precision(t['precision'])})"
+            for t in m["score_thresholds"]
+        )
+    )
+    typer.echo(
+        f"Serper calls per matched: {cost['calls_per_matched']}; "
+        f"cost per 1,000 products: {cost['cost_per_1000_products']} "
+        f"at {cost['price_per_1k_calls']:.2f} per 1,000 calls"
+    )
+    if lab["stale"]:
+        typer.echo(
+            f"Warning: {lab['stale']} labels are stale (the image changed) and were not used.",
+            err=True,
+        )
+    if lab["unlabelled"]:
+        typer.echo(f"Warning: {lab['unlabelled']} products to label have no label yet.", err=True)
+    if m["evaluated_version"] is None:
+        typer.echo("Warning: reports/evaluated_version.json is missing.", err=True)
 
 
 @app.command()

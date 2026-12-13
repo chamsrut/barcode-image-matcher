@@ -53,6 +53,7 @@ _REASON_LABELS = {
     "no_evidence": "no evidence in any candidate",
     "not_retrieved": "not searched",
     "image_failed": "no image could be saved",
+    "barcode_variant_conflict": "a page with the barcode names another variant",
 }
 
 
@@ -242,16 +243,102 @@ def _decision_row(label: str, row: dict[str, int]) -> str:
     return f"| {label} | " + " | ".join(_n(c) for c in [*cells, sum(cells)]) + " |"
 
 
+def _interval(r: dict[str, Any]) -> str:
+    return "n/a" if r["ci95"] is None else f"{_pct(r['ci95'][0])} to {_pct(r['ci95'][1])}"
+
+
+def _rate(r: dict[str, Any]) -> str:
+    """``correct of n, percent (95% interval)``, or n/a when nothing was labelled."""
+    if r["n"] == 0:
+        return "n/a (n = 0)"
+    return f"{_n(r['correct'])} of {_n(r['n'])}, {_pct(r['rate'])} (95% interval {_interval(r)})"
+
+
+def _precision_cell(r: dict[str, Any]) -> str:
+    return "n/a" if r["n"] == 0 else f"{_pct(r['rate'])} ({_n(r['correct'])} of {_n(r['n'])})"
+
+
+def _coverage_rate(c: dict[str, Any]) -> str:
+    return f"{_pct(c['rate'])} ({_n(c['matched'])} of {_n(c['searchable'])})"
+
+
+def _evaluation_body(metrics: dict[str, Any]) -> str:
+    version = metrics["evaluated_version"]
+    precision = metrics["precision"]
+    errors = metrics["errors_on_matched"]
+    coverage = metrics["coverage"]
+    cost = metrics["cost"]
+    labels = metrics["labels"]
+    frozen = (
+        f"commit {version['commit'][:7]} (frozen {version['frozen_at']})"
+        if version
+        else "an unrecorded commit"
+    )
+    per_matched = cost["calls_per_matched"]
+    per_1000 = cost["cost_per_1000_products"]
+    lines = [
+        f"**Evaluation by hand labels, of the pipeline at {frozen}:** precision on matched "
+        f"products is {_rate(precision['matched'])}.",
+        "",
+        "| Split | Correct of labelled | Precision | 95% interval |",
+        "|---|---:|---:|---|",
+    ]
+    splits = [
+        ("Evidence: barcode", precision["by_evidence"]["barcode"]),
+        ("Evidence: brand, size and variant", precision["by_evidence"]["brand_size_variant"]),
+        ("Stratum: random", precision["by_stratum"]["random"]),
+        ("Stratum: hard cases", precision["by_stratum"]["hard"]),
+    ]
+    for label, r in splits:
+        correct, n = _n(r["correct"]), _n(r["n"])
+        lines.append(f"| {label} | {correct} of {n} | {_pct(r['rate'])} | {_interval(r)} |")
+    lines += [
+        "",
+        "| Score at least | Matched | Coverage | Precision | 95% interval |",
+        "|---:|---:|---:|---:|---|",
+    ]
+    for t in metrics["score_thresholds"]:
+        p = t["precision"]
+        lines.append(
+            f"| {t['min_score']:g} | {_n(t['matched'])} | {_pct(t['coverage'])} "
+            f"| {_precision_cell(p)} | {_interval(p)} |"
+        )
+    lines += [
+        "",
+        "The score only orders candidates; it is not a probability. Precision counts labelled "
+        "products only, coverage is matched of searchable.",
+        "",
+        f"- Errors on matched products: {_n(errors['wrong_product'])} wrong product, "
+        f"{_n(errors['wrong_size_or_variant'])} wrong size or variant, "
+        f"{_n(errors['bad_image'])} bad image.",
+        "- Uncertain products that were actually correct: "
+        f"{_rate(metrics['uncertain']['correct'])}.",
+        f"- Coverage (matched of searchable): all {_coverage_rate(coverage['all'])}, "
+        f"random {_coverage_rate(coverage['random'])}, hard {_coverage_rate(coverage['hard'])}.",
+        f"- Serper calls per matched product: {'n/a' if per_matched is None else per_matched}; "
+        f"cost per 1,000 products: {'n/a' if per_1000 is None else f'${per_1000:,.2f}'} at "
+        f"${cost['price_per_1k_calls']:.2f} per 1,000 calls "
+        f"({_n(cost['serper_calls'])} calls for {_n(cost['products_searched'])} products).",
+        f"- Labels: {_n(labels['labelled'])} used of {_n(labels['to_label'])} matched or uncertain "
+        f"products; {_n(labels['skipped'])} skipped, {_n(labels['unlabelled'])} not labelled, "
+        f"{_n(labels['stale'])} stale (image changed since labelling).",
+        "",
+        "Caveats: the labels are the author's, on the evaluation sample drawn from the price lists "
+        "profiled above (a sample of chains and stores, not the national dataset). The hard strata "
+        "are over-represented, so the random stratum is the estimate for products in the sampled "
+        "categories. A small n means a wide interval.",
+    ]
+    return "\n".join(lines)
+
+
 def render_results(
     metrics: dict[str, Any] | None,
     retrieval: dict[str, Any] | None,
     summary: dict[str, Any] | None = None,
 ) -> str:
-    if metrics is not None:
-        raise NotImplementedError(
-            "reports/metrics.json exists, but the metrics stage isn't built yet"
-        )
     evaluation = "_Evaluation on a hand-labelled sample: not measured yet._"
+    if metrics is not None:
+        evaluation = _evaluation_body(metrics)
     sources, bodies = [], []
     if retrieval is not None:
         sources.append(("retrieval.json", "retrieval", retrieval["generated_at"]))
@@ -259,6 +346,8 @@ def render_results(
     if summary is not None:
         sources.append(("summary.json", "scoring", summary["generated_at"]))
         bodies.append(_scoring_body(summary))
+    if metrics is not None:
+        sources.append(("metrics.json", "evaluation", metrics["generated_at"]))
     if not sources:
         return evaluation
     return "\n\n".join([_generated_line(sources), *bodies, evaluation])

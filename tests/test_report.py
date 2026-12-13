@@ -6,6 +6,7 @@ import re
 import pytest
 
 from barcode_image_matcher import report
+from barcode_image_matcher.metrics import rate
 
 README = """# Title
 
@@ -325,3 +326,114 @@ def test_reason_labels_for_the_newer_codes():
     assert report._reason_label("several_images_on_page").startswith("the page shows several")
     assert report._reason_label("only_unusable")
     assert report._reason_label("barcode_uncorroborated") == "`barcode_uncorroborated`"
+
+
+def _threshold(min_score, matched, searchable, correct, n):
+    return {
+        "min_score": min_score,
+        "matched": matched,
+        "coverage": round(matched / searchable, 4),
+        "precision": rate(correct, n),
+    }
+
+
+METRICS = {
+    "generated_at": "2026-12-14T09:00:00+00:00",
+    "evaluated_version": {"commit": "abcdef0123456789" + "0" * 24, "frozen_at": "2026-12-13"},
+    "labels": {
+        "to_label": 123,
+        "labelled": 111,
+        "skipped": 4,
+        "unlabelled": 7,
+        "stale": 1,
+        "by_label": {"correct": 90, "wrong_product": 8, "wrong_size_or_variant": 7, "bad_image": 6},
+    },
+    "precision": {
+        "matched": rate(77, 80),
+        "by_evidence": {"barcode": rate(30, 31), "brand_size_variant": rate(47, 49)},
+        "by_stratum": {"random": rate(40, 41), "hard": rate(37, 39)},
+    },
+    "errors_on_matched": {"wrong_product": 2, "wrong_size_or_variant": 1, "bad_image": 0},
+    "score_thresholds": [
+        _threshold(60.0, 80, 200, 77, 80),
+        _threshold(80.0, 60, 200, 59, 60),
+        _threshold(100.0, 30, 200, 30, 30),
+        _threshold(120.0, 5, 200, 0, 0),
+    ],
+    "uncertain": {"correct": rate(5, 29), "by_reason": {}},
+    "coverage": {
+        "all": {"matched": 80, "searchable": 200, "rate": 0.4},
+        "random": {"matched": 41, "searchable": 100, "rate": 0.41},
+        "hard": {"matched": 39, "searchable": 100, "rate": 0.39},
+    },
+    "cost": {
+        "serper_calls": 345,
+        "products_searched": 200,
+        "matched": 80,
+        "calls_per_matched": 4.31,
+        "price_per_1k_calls": 1.0,
+        "cost_per_1000_products": 1.73,
+    },
+}
+
+
+def test_render_evaluation_uses_the_metrics_numbers():
+    text = report.render_results(METRICS, RETRIEVAL, SUMMARY)
+    assert "_Evaluation on a hand-labelled sample: not measured yet._" not in text
+    assert "`reports/metrics.json` (evaluation run 2026-12-14)" in text
+    assert "commit abcdef0 (frozen 2026-12-13)" in text
+    assert "77 of 80, 96.2% (95% interval 89.5% to 98.7%)" in text
+    assert "| Evidence: barcode | 30 of 31 | 96.8% | 83.8% to 99.4% |" in text
+    assert "| Stratum: hard cases | 37 of 39 |" in text
+    assert "2 wrong product, 1 wrong size or variant, 0 bad image" in text
+    assert "actually correct: 5 of 29" in text
+    assert "all 40.0% (80 of 200), random 41.0% (41 of 100), hard 39.0% (39 of 100)" in text
+    assert "per matched product: 4.31" in text
+    assert "cost per 1,000 products: $1.73 at $1.00 per 1,000 calls" in text
+    assert "| Score at least | Matched | Coverage | Precision | 95% interval |" in text
+    assert "| 60 | 80 | 40.0% | 96.2% (77 of 80) | 89.5% to 98.7% |" in text
+    assert "| 120 | 5 | 2.5% | n/a | n/a |" in text
+    assert "not a probability" in text
+    assert text.index("| Stratum: hard cases") < text.index("| Score at least")
+    assert "1 stale" in text
+    assert "labels are the author's, on the evaluation sample drawn from the price lists" in text
+    assert "not the national dataset" in text
+    assert "two chains" not in text
+    assert "random stratum is the estimate" in text
+    assert text.index("Scoring on") < text.index("Evaluation by hand labels")
+
+
+def test_evaluation_with_no_labelled_products_prints_n_a():
+    metrics = json.loads(json.dumps(METRICS))
+    metrics["precision"]["matched"] = rate(0, 0)
+    metrics["precision"]["by_evidence"]["brand_size_variant"] = rate(0, 0)
+    metrics["cost"]["calls_per_matched"] = None
+    metrics["cost"]["cost_per_1000_products"] = None
+    metrics["evaluated_version"] = None
+    text = report.render_results(metrics, None)
+    assert "precision on matched products is n/a (n = 0)" in text
+    assert "| Evidence: brand, size and variant | 0 of 0 | n/a | n/a |" in text
+    assert "per matched product: n/a" in text
+    assert "an unrecorded commit" in text
+    assert "`reports/metrics.json`" in text
+
+
+def test_run_with_metrics_writes_the_evaluation(tmp_path):
+    readme = tmp_path / "README.md"
+    readme.write_text(README, encoding="utf-8")
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "metrics.json").write_text(json.dumps(METRICS), encoding="utf-8")
+    assert report.run(readme, reports) is True
+    assert "not measured yet._" not in readme.read_text(encoding="utf-8").split("RESULTS:START")[1]
+    assert report.run(readme, reports) is False
+
+
+def test_results_without_metrics_are_unchanged():
+    assert report.render_results(None, RETRIEVAL, SUMMARY).endswith(
+        "_Evaluation on a hand-labelled sample: not measured yet._"
+    )
+
+
+def test_barcode_variant_conflict_has_a_label():
+    assert report._reason_label("barcode_variant_conflict").startswith("a page with the barcode")

@@ -123,7 +123,7 @@ src/barcode_image_matcher/
   pricelists.py (read any price-list layout)  profiling.py (bim profile)
   categories.py  sampling.py (bim sample)  retrieval.py (bim retrieve)
   scoring.py (candidate rules)  variants.py (variant words)  images.py (download, WebP)
-  matching.py (bim score)  labeling.py*  metrics.py*  report.py
+  matching.py (bim score)  labeling.py (bim label)  metrics.py (bim metrics)  report.py
   sources/  datagov.py  manual.py (--from-dir)  off.py  serper.py
 tests/
 reports/   committed: small aggregated JSON/CSV, plus the evaluation sample (sample.csv)

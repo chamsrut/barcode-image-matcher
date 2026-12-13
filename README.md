@@ -7,7 +7,7 @@ Finds one correct product image per retail barcode and measures how often it is 
 - [x] Dataset download and profiling
 - [x] Image retrieval (cached, resumable, capped paid calls), run on the evaluation sample so far
 - [x] Candidate scoring and WebP output, run on the evaluation sample so far
-- [ ] Hand-labelled evaluation
+- [ ] Hand-labelled evaluation: labelling page and metrics built, labels not done yet
 - [ ] Scaling estimate for the full dataset
 
 ## The problem
@@ -38,6 +38,8 @@ flowchart TD
     H --> Q["Uncertain"]
     G -->|no usable candidate| U2["Unmatched"]
     H --> U2
+    M --> L["Hand labels on the sample<br/>precision, coverage, cost"]
+    Q --> L
 ```
 
 ## Data
@@ -118,9 +120,11 @@ Built:
 - **Cache-first and resumable.** Every API response is cached in SQLite and paid for once. Paid calls have a hard cap per run, and a rerun skips finished products and replays the rest from the cache.
 - **Text before pixels.** Candidates from all three sources are scored on their metadata: barcode in the title or link, shop or brand page, pack size (multipacks included), brand, name and variant words, image dimensions. A result is rejected when its title, link or image file name points to another product (another barcode, pack size or variant), since price-comparison pages often show a related product's picture. A page that carries the barcode but names another variant than the record (rose-coloured wipes for "Water 99%") is not enough either: the product stays uncertain. When a page shows several pictures, the picture itself must carry the evidence (the barcode in its URL, or a file name that names the product and no word missing from the page title and the product record). Every decision carries a reason code. Images of uncertain products are kept apart in `data/images/uncertain/` for labelling. Only the best candidate's image is downloaded, checked and converted to WebP, and the next one's if that fails: at most two per product.
 
+- **Blind hand labelling.** `bim label` writes one self-contained page with every matched or uncertain product of the sample, in a fixed shuffled order and without the pipeline's decision, so the labels aren't steered by it. `bim metrics` turns the exported labels into precision on matched products with its sample size and a 95% Wilson interval (overall, by evidence and by stratum), the share of uncertain products that were right, coverage, precision and coverage at several score thresholds, and Serper cost. The scoring rules stay frozen at the commit in [`reports/evaluated_version.json`](reports/evaluated_version.json) while the labels are made.
+
 Planned:
 
-- **Measured, not claimed.** Precision from hand labels, reported with its sample size and a confidence interval.
+- **Measured, not claimed.** The hand labels themselves: the results above gain an evaluation section once the sample is labelled.
 
 ## Run it
 
@@ -140,6 +144,8 @@ bim retrieve --sample reports/sample.csv --limit 10  # search the first 10 produ
 bim retrieve --sample reports/sample.csv             # all of them; reruns skip finished products
 bim score --sample reports/sample.csv --limit 10     # score the first 10 (no paid calls; downloads images)
 bim score --sample reports/sample.csv                # all: data/out/results.csv, data/images/, reports/summary.json
+bim label                        # data/out/label.html: label matched and uncertain products by hand (no network)
+bim metrics                      # after exporting data/out/labels.csv: precision, coverage, cost in reports/metrics.json
 bim report                       # refresh the generated README blocks from reports/*.json
 ```
 
