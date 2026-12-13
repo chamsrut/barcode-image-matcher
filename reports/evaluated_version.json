@@ -1,0 +1,5 @@
+{
+  "commit": "c79bb43b889d3d408ad6e470f8c701264dee4fcd",
+  "frozen_at": "2026-12-13",
+  "note": "The scoring rules (scoring.py, variants.py, config.py) at this commit are the version the hand labels evaluate. data/out/results.csv, the images and reports/summary.json come from bim score on reports/sample.csv at this commit. No rule changes until the owner says so."
+}
