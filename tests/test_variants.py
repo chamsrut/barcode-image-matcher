@@ -294,3 +294,24 @@ def test_high_percent_is_kept_on_the_product_side():
         ["Vlazne maram.Water 99% 72/1 Nevena"], "Vlazne maramice Nevena 72 kom", ("Nevena",)
     )
     assert wipes.missing == {"percent:99"}
+
+
+def test_mixed_assortment_is_a_concept():
+    for text in ("Vl.hrana mesani.izbor Pedigree", "Hrana mešani izbor", "Keks Mix 400g", "Miks"):
+        assert "assortment:mixed" in variant_concepts(text), text
+
+
+def test_mesan_also_matches_minced_mixed_meat():
+    # accepted: "mesano meso" is a mixed meat, so the broad stem 'mesan*' is right here too
+    assert "assortment:mixed" in variant_concepts("Mleveno meso mesano 500g")
+
+
+def test_a_mixed_selection_is_not_the_named_meats():
+    result = check(
+        ["Vl.hrana mesani.izbor Pedigree 4x100g"],
+        "Mars Hrana za Pse Pedigree Adult Piletina i Jagnjetina 400 g – akcija  249,99 din",
+        ("Pedigree",),
+    )
+    assert result.missing == {"assortment:mixed"}
+    assert result.extra == {"meat:chicken", "meat:lamb"}
+    assert not result.conflicting

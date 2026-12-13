@@ -9,6 +9,7 @@ import pytest
 from barcode_image_matcher.config import ScoringConfig
 from barcode_image_matcher.scoring import (
     DECISIONS,
+    REJECTION_CODES,
     Decision,
     ProductInfo,
     ScoredCandidate,
@@ -1835,3 +1836,165 @@ def test_a_malformed_page_link_does_not_stop_the_ranking():
     ]
     ranked = rank(WAFEL, candidates, CFG)
     assert all("several_images_on_page" in s.reasons for s in ranked)
+
+
+# --- A barcode does not override a title that contradicts the record's variant words -----------
+
+NEVENA = prod("Vlazne baby maram.Water 99% 72/1 Nevena", brands=("Nevena",), code="8600060111641")
+PEDIGREE = prod("Vl.hrana mesani.izbor Pedigree 4x100g", brands=("Pedigree",), code="5900951319679")
+AIR_WICK = prod(
+    "Osv.vaz.Air Wick FM lavend.refill 250ml", brands=("Air Wick",), code="5999109542069"
+)
+TIKVES = prod("Vino Chardonnay classic 0.75l", brands=("Tikves",), code="8600123456789")
+GOLDEN_SUN = prod("Pirinač dugog zrna MK10 1kg", brands=("Golden Sun",), code="4056489508649")
+JAGODA_KEKS = prod("Keks jagoda 400g", brands=("Plazma",))
+GENERA = prod("Sapun tec.Mus.Bianco dispanzer Genera 1l", brands=("Genera",), code="8600123456796")
+
+NEVENA_PAGE = (
+    "NEVENA B.VL.MAR.ROZE 72/1 Baby vlažne maramice | Kvantalux",
+    "www.kvantalux.rs",
+)
+PEDIGREE_PAGE = (
+    "Mars Hrana za Pse Pedigree Adult Piletina i Jagnjetina 400 g – akcija  249,99 din",
+    "mojakorpa.rs",
+)
+AIR_WICK_PAGE = ("Air Wick Freshmatic Sandelwood & Vanilla Refill 250ml – Mira Mart", "miramart.rs")
+
+
+def barcode_cand(product, title, domain, **kwargs):
+    return cand(
+        title,
+        domain,
+        image_url=f"https://img.example/{product.code}-{next(_image_ids)}.jpg",
+        **kwargs,
+    )
+
+
+@pytest.mark.parametrize(
+    "product, page",
+    [(NEVENA, NEVENA_PAGE), (PEDIGREE, PEDIGREE_PAGE), (AIR_WICK, AIR_WICK_PAGE)],
+)
+def test_a_barcode_candidate_missing_and_adding_variants_is_only_plausible(product, page):
+    result = score_candidate(product, barcode_cand(product, *page), CFG)
+    assert {"image_has_barcode", "variant_missing", "variant_extra"} <= set(result.reasons)
+    reasons = result.reasons
+    assert reasons[reasons.index("variant_extra") + 1] == "barcode_variant_conflict"
+    assert result.status == "plausible"
+    assert result.path is None
+    assert "barcode_variant_conflict" not in REJECTION_CODES
+
+
+@pytest.mark.parametrize(
+    "product, title, domain",
+    [
+        (
+            TIKVES,
+            "Sinagoga Web Market :: Xxx Vino Chardonnay Classic Belo 0.75l (6) Tikves",
+            "www.example-market.rs",
+        ),  # extra only: the product names no variant
+        (
+            GOLDEN_SUN,
+            "long grain white rice Golden Sun (Lidl) 1 кг",
+            "world.openfoodfacts.org",
+        ),  # extra only: the product names no variant
+        (
+            GENERA,
+            "Genera tečni sapun Muschio Bianco dopuna 1000 ml | Lilly Drogerie OnLine",
+            "www.lilly.rs",
+        ),  # extra only: white matched, musk extra, nothing missing
+        (JAGODA_KEKS, "Plazma keks 400g", "www.example-market.rs"),  # missing only
+    ],
+)
+def test_a_barcode_candidate_with_extra_or_missing_variants_only_stays_strong(
+    product, title, domain
+):
+    result = score_candidate(product, barcode_cand(product, title, domain), CFG)
+    assert "barcode_variant_conflict" not in result.reasons
+    assert (result.status, result.path) == ("strong", "barcode")
+
+
+def test_a_mix_product_against_a_barcode_title_naming_one_variant_is_a_conflict():
+    product = prod("Bombone Tic Tac Mix 18g", brands=("Tic Tac",))
+    result = score_candidate(
+        product, barcode_cand(product, "Tic Tac Mint 18g", "www.example-market.rs"), CFG
+    )
+    assert {"variant_missing", "variant_extra", "barcode_variant_conflict"} <= set(result.reasons)
+    assert (result.status, result.path) == ("plausible", None)
+
+
+def test_a_mix_in_the_title_when_the_product_names_no_variant_is_only_extra():
+    product = prod("Keks 400g", brands=("Plazma",))
+    result = score_candidate(
+        product, barcode_cand(product, "Plazma keks Mix 400g", "www.example-market.rs"), CFG
+    )
+    assert "variant_extra" in result.reasons
+    assert "variant_missing" not in result.reasons
+    assert "barcode_variant_conflict" not in result.reasons
+    assert (result.status, result.path) == ("strong", "barcode")
+
+
+def test_without_barcode_evidence_there_is_no_barcode_variant_conflict():
+    result = score(NEVENA, NEVENA_PAGE[0], NEVENA_PAGE[1])
+    assert {"variant_missing", "variant_extra"} <= set(result.reasons)
+    assert "barcode_variant_conflict" not in result.reasons
+
+
+def test_a_barcode_variant_conflict_blocks_the_match_even_next_to_a_strong_candidate():
+    clean = cand(
+        "Supermarketi Plitvice. Proizvodi označeni s '8600060111641'",
+        "www.example-market.rs",
+        page_url="https://plitvice.example/8600060111641",
+    )
+    doubtful = barcode_cand(NEVENA, *NEVENA_PAGE)
+    ranked = rank(NEVENA, [clean, doubtful], CFG)
+    assert ranked[0].status == "strong"
+    decision = decide(NEVENA, ranked, CFG)
+    assert decision.decision == "uncertain"
+    assert decision.reason == "barcode_variant_conflict"
+    assert "barcode_variant_conflict" in decision.reasons
+    assert decision.chosen is ranked[0]
+
+
+def test_the_barcode_variant_conflict_comes_before_product_flags():
+    product = prod("Vlazne baby maram.Water 99% 72/1", code="8600060111641")
+    doubtful = barcode_cand(product, *NEVENA_PAGE)
+    decision = run(product, doubtful)
+    assert "product_brand_unknown" in decision.reasons
+    assert decision.reason == "barcode_variant_conflict"
+
+
+def test_a_rejected_candidate_with_the_conflict_does_not_demote_the_product():
+    clean = cand(
+        "Supermarketi Plitvice. Proizvodi označeni s '8600060111641'",
+        "www.example-market.rs",
+        page_url="https://plitvice.example/8600060111641",
+    )
+    rejected = barcode_cand(NEVENA, *NEVENA_PAGE, dims=(50, 50))
+    scored_rejected = score_candidate(NEVENA, rejected, CFG)
+    assert scored_rejected.status == "rejected"
+    assert "barcode_variant_conflict" in scored_rejected.reasons
+    decision = run(NEVENA, clean, rejected)
+    assert (decision.decision, decision.reason) == ("matched", "barcode")
+
+
+def test_rank_keeps_the_copy_with_a_barcode_variant_conflict_of_one_image():
+    url = "https://img.example/shared.jpg"
+    clean = cand(
+        "Supermarketi Plitvice. Proizvodi označeni s '8600060111641'",
+        "www.example-market.rs",
+        image_url=url,
+    )
+    doubtful = cand(*NEVENA_PAGE, image_url=url, page_url="https://kvantalux.example/8600060111641")
+    for order in ([clean, doubtful], [doubtful, clean]):
+        ranked = rank(NEVENA, order, CFG)
+        assert len(ranked) == 1
+        assert "barcode_variant_conflict" in ranked[0].reasons
+
+
+def test_rank_prefers_a_conflict_code_copy_over_a_barcode_variant_conflict_copy():
+    url = "https://img.example/shared2.jpg"
+    wrong_size = cand(f"Plazma keks 300g {CODE}", "www.example-market.rs", image_url=url)
+    doubtful = cand("Plazma keks jagoda", "www.example-market.rs", image_url=url)
+    ranked = rank(PLAZMA, [doubtful, wrong_size], CFG)
+    assert len(ranked) == 1
+    assert "size_mismatch" in ranked[0].reasons

@@ -209,6 +209,9 @@ _VOCABULARY: dict[str, dict[str, tuple[str, ...]]] = {
             "celozrn*",
         ),  # fmt: skip
     },
+    "assortment": {
+        "mixed": ("mesan*", "mix", "mixed", "miks"),
+    },
 }
 
 _PERCENT = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*%")

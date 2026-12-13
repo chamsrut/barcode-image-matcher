@@ -12,6 +12,12 @@ missing one, so the rules are built for precision:
   and tag pages hold the barcode in their title or link, but every picture on the page (related
   products' carousels) is found with that text. When one page gave several pictures, only one
   whose URL holds the barcode or whose file name names the product can be strong.
+- **A barcode does not override the variants.** A candidate with the barcode whose title both
+  lacks a variant word of the product and names another one ("roze" wipes for "Water 99%",
+  chicken and lamb for a mixed selection) is only plausible, with the code
+  ``barcode_variant_conflict``; the extra word alone, or the missing word alone, leaves the
+  barcode strong. Any such candidate that is not rejected makes the product uncertain, even
+  next to a strong one.
 - **A conflict rejects.** Another pack size or pack count (the single can for the six-pack),
   another variant (raspberry for strawberry, zero for regular, 0.9 % for 2.8 %), either of them
   in the image's file name ("heineken-0-5l.jpg" for the six-pack) or another product's barcode
@@ -72,6 +78,9 @@ _CONFLICTS = (
     "variant_conflict",
     "image_name_conflict",
 )
+# Not a rejection: the picture may be right, but the page's title names other variants than the
+# record next to the barcode, so the product can't be matched while such a candidate is in play.
+_BARCODE_DOUBT = "barcode_variant_conflict"
 _SAME_SIZE = ("size_match", "size_same_total")
 _UNUSABLE = (
     "tier_blocked",
@@ -83,6 +92,7 @@ _UNUSABLE = (
 REJECTION_CODES = (*_UNUSABLE, *_CONFLICTS, "no_evidence")
 _NOT_STRONG = ("variant_missing", "variant_extra", "name_overlap_low")
 _UNCERTAIN_PRIORITY = (
+    _BARCODE_DOUBT,
     "product_size_ambiguous",
     "product_size_implausible",
     "product_size_unknown",
@@ -401,6 +411,8 @@ def score_candidate(
     if size is not None:
         reasons.append(check_size(size, text, cfg))
     reasons += _variant_reasons(product, text)
+    if {"variant_missing", "variant_extra"} <= set(reasons) and set(_BARCODE) & set(reasons):
+        reasons.append(_BARCODE_DOUBT)
     image_name = image_name_text(candidate.image_url)
     reasons += _image_name_reasons(product, size, image_name, text, cfg)
     if overlap is not None:
@@ -516,7 +528,7 @@ def _status(reasons: Sequence[str], tier: str, cfg: ScoringConfig) -> tuple[str,
     found = set(reasons)
     if found & set(REJECTION_CODES):
         return "rejected", None
-    if "several_images_on_page" in found:
+    if "several_images_on_page" in found or _BARCODE_DOUBT in found:
         return "plausible", None
     if found & set(_BARCODE):
         return "strong", "barcode"
@@ -561,7 +573,7 @@ def rank(
     Each candidate learns how many different pictures its page gave (a missing page groups
     nothing). Of the copies of one image only one is kept: a copy with a conflict if there is
     one (a picture that one page's text contradicts is suspect on the other pages too), else
-    the best-ranked.
+    one with a barcode variant conflict, else the best-ranked.
     """
 
     def order(scored: ScoredCandidate) -> tuple[int, float, int, int]:
@@ -576,8 +588,11 @@ def rank(
             scored.candidate.rank,
         )
 
-    def conflicting(scored: ScoredCandidate) -> bool:
-        return bool(set(_CONFLICTS) & set(scored.reasons))
+    def doubt(scored: ScoredCandidate) -> int:
+        """0 for a copy with a conflict code, 1 for one with the barcode doubt, else 2."""
+        if set(_CONFLICTS) & set(scored.reasons):
+            return 0
+        return 1 if _BARCODE_DOUBT in scored.reasons else 2
 
     pages = {c.page_url: _page_key(c.page_url) for c in candidates if c.page_url}
     per_page = Counter(
@@ -590,7 +605,7 @@ def rank(
     kept: dict[str, ScoredCandidate] = {}
     for copy in sorted(scored, key=order):
         first = kept.setdefault(copy.candidate.image_url, copy)
-        if conflicting(copy) and not conflicting(first):
+        if doubt(copy) < doubt(first):
             kept[copy.candidate.image_url] = copy
     return sorted(kept.values(), key=order)
 
@@ -617,8 +632,11 @@ def decide(product: ProductInfo, ranked: Sequence[ScoredCandidate], cfg: Scoring
     """The product's outcome from its ranked candidates: the first one not rejected decides.
 
     Strong: matched through its path, except for a product with two sizes, which stays
-    uncertain. Plausible: uncertain, with the first open question of a fixed priority list as
-    the reason. None left: unmatched, saying why the candidates were dropped.
+    uncertain, and a product where any candidate not rejected has a barcode variant conflict
+    (the barcode page's title names other variants than the record), which is uncertain with
+    that as its reason whatever else is strong. Plausible: uncertain, with the first open question
+    of a fixed priority list as the reason. None left: unmatched, saying why the candidates were
+    dropped.
     """
     flags = product_flags(product, cfg)
     if not ranked:
@@ -627,7 +645,10 @@ def decide(product: ProductInfo, ranked: Sequence[ScoredCandidate], cfg: Scoring
     if best is None:
         return _unmatched(flags, ranked)
     reasons = tuple(dict.fromkeys(flags + best.reasons))
-    if best.status == "strong" and "product_size_ambiguous" not in flags:
+    doubt = any(_BARCODE_DOUBT in s.reasons for s in ranked if s.status != "rejected")
+    if doubt:
+        reasons = tuple(dict.fromkeys((*reasons, _BARCODE_DOUBT)))
+    elif best.status == "strong" and "product_size_ambiguous" not in flags:
         return Decision("matched", best.path, reasons, best)
     reason = next((r for r in _UNCERTAIN_PRIORITY if r in reasons), "weak_evidence")
     return Decision("uncertain", reason, reasons, best)
