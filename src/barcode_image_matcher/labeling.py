@@ -33,6 +33,10 @@ LABELS_HEADER = ("code", "label", "image_sha256")
 # Only products that got an image can be judged; the decision itself is never shown.
 LABELLED_DECISIONS = ("matched", "uncertain")
 
+# Shown for an empty field (no brand, no parsed size): an empty value would collapse its row of
+# the page and move the values below it up one row.
+MISSING = "—"
+
 # Shown on the page, in this order: key, label code, meaning.
 LEGEND = (
     ("1", "1", "correct"),
@@ -56,8 +60,9 @@ def load_items(results_csv: Path, root: Path) -> tuple[list[dict], int]:
     """Items for the page, in a fixed order, and how many products had to be left out.
 
     Takes matched and uncertain rows of ``results.csv``. A row whose image file is missing is
-    counted, not listed. Only fields that cannot hint at the decision are kept. The order is the
-    sha256 of the barcode, so it does not depend on the decision.
+    counted, not listed. Only fields that cannot hint at the decision are kept, and an empty one is
+    shown as ``MISSING``. The order is the sha256 of the barcode, so it does not depend on the
+    decision.
     """
     items: list[dict] = []
     left_out = 0
@@ -75,11 +80,11 @@ def load_items(results_csv: Path, root: Path) -> tuple[list[dict], int]:
             items.append(
                 {
                     "code": row["code"],
-                    "name": row["name"],
-                    "brands": ", ".join(b for b in row["brands"].split(" | ") if b),
-                    "size": row["size"],
-                    "title": row["title"],
-                    "domain": row["domain"],
+                    "name": _shown(row["name"]),
+                    "brands": _shown(", ".join(b for b in row["brands"].split(" | ") if b)),
+                    "size": _shown(row["size"]),
+                    "title": _shown(row["title"]),
+                    "domain": _shown(row["domain"]),
                     "page_url": row["page_url"],
                     "image": "data:image/webp;base64," + base64.b64encode(data).decode("ascii"),
                     "width": width,
@@ -89,6 +94,11 @@ def load_items(results_csv: Path, root: Path) -> tuple[list[dict], int]:
             )
     items.sort(key=lambda item: hashlib.sha256(item["code"].encode()).hexdigest())
     return items, left_out
+
+
+def _shown(value: str) -> str:
+    """``value`` as the page shows it: ``MISSING`` when it is empty or only spaces."""
+    return value if value.strip() else MISSING
 
 
 def _embed(items: list[dict]) -> str:
@@ -180,7 +190,8 @@ var HEADER = "__HEADER__";
 var items = JSON.parse(document.getElementById("items").textContent);
 var stored = {};
 try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { stored = {}; }
-var index = 0;
+// Open at the first product without a label, so a reload continues where labelling stopped.
+var index = Math.max(0, items.findIndex(function (it) { return labelOf(it) === null; }));
 
 function labelOf(item) {
   var s = Object.prototype.hasOwnProperty.call(stored, item.code) ? stored[item.code] : null;
@@ -225,7 +236,7 @@ function show() {
   domain.textContent = "";
   if (/^https?:\/\//i.test(item.page_url)) {
     var a = document.createElement("a");
-    a.textContent = item.domain || item.page_url;
+    a.textContent = item.domain;
     a.href = item.page_url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";

@@ -118,6 +118,21 @@ def test_item_fields(project):
     assert item["size"] == "1000 ml"
 
 
+DISPLAYED = ("name", "brands", "size", "title", "domain")
+
+
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_empty_fields_are_shown_as_a_dash(project, blank):
+    # An empty value would leave its row empty, and the page would shift the values below it up.
+    values = row("0012345678905", "matched", "data/images/0012345678905.webp")
+    values.update(dict.fromkeys(DISPLAYED, blank))
+    path = write_results(project, [values])
+    (item,) = labeling.load_items(path, project)[0]
+    assert labeling.MISSING == "—"
+    assert [item[field] for field in DISPLAYED] == [labeling.MISSING] * len(DISPLAYED)
+    assert item["code"] == "0012345678905"
+
+
 def test_hidden_fields_are_not_embedded(project):
     path = write_results(
         project,
@@ -205,6 +220,13 @@ def test_page_shows_each_key_and_meaning_once_and_guards_edge_cases(project):
     assert "<ul>" not in page
     assert "if (e.repeat) { return; }" in page
     assert "No products to label." in page
+
+
+def test_page_opens_at_the_first_unlabelled_product(project):
+    # After a reload, a key press on an already labelled product would overwrite its label.
+    page = labeling.render_page([])
+    assert "var index = 0;" not in page
+    assert "items.findIndex(function (it) { return labelOf(it) === null; })" in page
 
 
 def test_cli_label(project, monkeypatch):
